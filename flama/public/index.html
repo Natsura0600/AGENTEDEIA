@@ -439,10 +439,13 @@ body.lock{overflow:hidden}
 .panel .q button{width:44px;height:44px}.panel .line{padding:15px 0}.panel .pbody{min-height:0}
 .panel .send{min-height:46px}.cartBack{display:block;margin:4px auto;background:none;color:inherit;border:0;text-decoration:underline;min-height:42px}
 .panel[data-stage="1"] .seg{border-radius:10px;overflow:hidden}.panel[data-stage="1"] .seg label{min-height:48px}
-#ticket{position:relative;background:#fff1d6;color:#211c15;padding:22px;margin:16px 0 9px;font:14px/1.5 "JetBrains Mono",monospace;overflow-wrap:anywhere}
-#ticket:after{content:"";position:absolute;top:100%;left:0;right:0;height:7px;background:linear-gradient(135deg,#fff1d6 25%,transparent 25%) 0 0/14px 14px,linear-gradient(225deg,#fff1d6 25%,transparent 25%) 0 0/14px 14px}
-.ticketbrand{font:24px Anton,Impact,sans-serif}#ticket h3{margin:3px 0 14px;font:italic bold 34px Georgia,serif}.ticketRow,.ticketTotal{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px dashed #988870}.ticketRow small{display:block}.ticketRow b{white-space:nowrap}
-.ticketTotal{font-size:21px}.panel[data-stage="2"] #sendwa{background:var(--y);color:var(--k)}.panel[data-stage="2"] #sendtry{order:1;background:transparent;color:var(--w);text-transform:none;text-decoration:underline}.panel[data-stage="2"] .pfoot{display:flex;flex-direction:column}.panel[data-stage="2"] .cartBack{order:2}.panel[data-stage="2"] .hint{display:none}
+#ticket{color:var(--w);padding:8px 0 14px;overflow-wrap:anywhere}
+.ticketRow,.ticketTotal{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:14px 0;border-bottom:1px solid var(--line)}
+.ticketRow span{font-weight:800}.ticketRow small{display:block;color:var(--mut);font-weight:500;margin-top:4px}.ticketRow b{white-space:nowrap;font:700 15px "JetBrains Mono",monospace}
+#ticketEntrega,#ticketNota{padding:12px 14px;border-radius:9px;background:var(--k3);line-height:1.45}
+.ticketTotal{border-bottom:0;border-top:1px solid var(--line);font-weight:800}.ticketTotal strong{font:32px Anton,Impact,sans-serif;color:var(--y)}
+@media(prefers-reduced-motion:no-preference){#drawer .send,#drawer .q button{transition:transform .14s ease,filter .14s ease}#drawer .send:active,#drawer .q button:active{transform:scale(.97);filter:brightness(.92)}}
+.panel[data-stage="2"] #sendwa{background:var(--y);color:var(--k)}.panel[data-stage="2"] #sendtry{order:1;background:transparent;color:var(--w);text-transform:none;text-decoration:underline}.panel[data-stage="2"] .pfoot{display:flex;flex-direction:column}.panel[data-stage="2"] .cartBack{order:2}.panel[data-stage="2"] .hint{display:none}
 @media(max-width:700px){.drawer .bd{display:block}.drawer .panel{top:auto;height:auto;max-height:94vh;max-height:94dvh;border-radius:20px 20px 0 0;overflow:hidden}.panel .phead{position:static}.panel .pfoot{padding:8px 16px max(8px,env(safe-area-inset-bottom))}.panel .pbody{flex:1 1 auto}.panel .send:first-of-type{margin-top:6px}}
 </style>
 </head>
@@ -545,7 +548,7 @@ body.lock{overflow:hidden}
 <div class="phead"><h2 id="dtitle"><span id="cartTitle">Tu bolsa</span><small id="dcount"></small></h2><button class="close" id="close" type="button" aria-label="Cerrar">×</button></div>
 <div class="pbody">
 <div id="lines"></div>
-<article id="ticket" hidden><strong class="ticketbrand">FLAMA</strong><h3>Tu comanda</h3><div id="ticketRows"></div><p id="ticketEntrega"></p><p id="ticketNota"></p><div class="ticketTotal"><span>Total</span><strong id="ticketTotal"></strong></div></article>
+<article id="ticket" hidden><div id="ticketRows"></div><p id="ticketEntrega"></p><p id="ticketNota"></p><div class="ticketTotal"><span>Total</span><strong id="ticketTotal"></strong></div></article>
 <div class="empty" id="empty" hidden><span class="e" aria-hidden="true">🍔</span><h3>Tu pedido está vacío</h3><p>Sumá unas burgers y volvé acá.</p><button class="btn" type="button" id="tomenu">Ver el menú <span class="ar">→</span></button></div>
 <fieldset id="form">
 <legend>Entrega</legend>
@@ -778,20 +781,25 @@ $("dir").addEventListener("input", () => { clearTimeout(geoT); geoT = setTimeout
 $("dir").addEventListener("blur", () => { clearTimeout(geoT); if ($("dir").value.trim() !== ultimaDir) buscarZona(); });
 let cartStage = 0;
 function showCartStage(stage) {
+  const direction = stage >= cartStage ? 1 : -1;
   cartStage = stage;
   updateCart();
-  document.querySelector(".pbody").scrollTop = 0;
+  const body = document.querySelector(".pbody");
+  body.scrollTop = 0;
+  if (matchMedia("(prefers-reduced-motion: no-preference)").matches) {
+    body.animate([{opacity:.4,transform:"translateX("+direction*12+"px)"},{opacity:1,transform:"translateX(0)"}],{duration:210,easing:"ease-out"});
+  }
   $("dtitle").setAttribute("tabindex","-1");
   $("dtitle").focus({preventScroll:true});
 }
 function paintCartStage(n) {
   document.querySelector("#drawer .panel").dataset.stage = cartStage;
-  $("cartTitle").textContent = ["Tu bolsa","¿Cómo lo recibís?","Revisá tu pedido"][cartStage];
+  $("cartTitle").textContent = ["Tu bolsa","¿Cómo lo recibís?","Terminar pedido"][cartStage];
   $("lines").hidden = cartStage !== 0;
   $("form").hidden = !n || cartStage !== 1;
   $("ticket").hidden = !n || cartStage !== 2;
   $("cartNext").hidden = cartStage === 2;
-  $("cartNext").textContent = cartStage === 0 ? "Elegir entrega" : "Ver comanda";
+  $("cartNext").textContent = cartStage === 0 ? "Elegir entrega" : "Terminar pedido";
   $("cartBack").textContent = ["Seguir mirando la carta","Volver a la bolsa","Editar entrega"][cartStage];
   $("sendwa").hidden = $("sendtry").hidden = cartStage !== 2;
   document.querySelector(".pfoot .hint").hidden = cartStage !== 2;
@@ -813,6 +821,9 @@ $("cartNext").onclick = () => { if (cartStage === 0 || validate()) showCartStage
 $("cartBack").onclick = () => { if (cartStage) showCartStage(cartStage-1); else closeDrawer(); };
 function updateCart(bump) {
   const n = cart.reduce((s, x) => s + x.qty, 0);
+  if ($("drawer").classList.contains("open") && Number($("count").textContent) !== n && matchMedia("(prefers-reduced-motion: no-preference)").matches) {
+    $("total").animate([{transform:"scale(1.08)",opacity:.6},{transform:"scale(1)",opacity:1}],{duration:220,easing:"ease-out"});
+  }
   $("count").textContent = n; $("carttotal").textContent = money(subtotal());
   $("dcount").textContent = n ? `${n} ${n === 1 ? "ítem" : "ítems"}` : "";
   $("cartbtn").classList.toggle("show", n > 0);
