@@ -431,6 +431,19 @@ body.lock{overflow:hidden}
   .send:first-of-type{margin-top:8px}
   .pfoot .hint{display:none}
 }
+#drawer [hidden]{display:none!important}
+.cartbtn,.cartbtn .count,.panel .send,.panel .close,.panel .q,.panel input,.panel textarea,.panel select{border-radius:10px}
+.panel{background:#1a1815}.panel .phead{padding:20px;background:var(--k);border-bottom:2px solid var(--y)}
+.panel[data-stage="0"] .phead{background:linear-gradient(90deg,#100e0cf2 15%,#100e0c80),url(/img/burger.webp) center 52%/cover;min-height:104px}
+.panel .phead h2{font-size:34px}.panel .phead small{display:block;margin:5px 0 0;color:var(--y)}
+.panel .q button{width:44px;height:44px}.panel .line{padding:15px 0}.panel .pbody{min-height:0}
+.panel .send{min-height:46px}.cartBack{display:block;margin:4px auto;background:none;color:inherit;border:0;text-decoration:underline;min-height:42px}
+.panel[data-stage="1"] .seg{border-radius:10px;overflow:hidden}.panel[data-stage="1"] .seg label{min-height:48px}
+#ticket{position:relative;background:#fff1d6;color:#211c15;padding:22px;margin:16px 0 9px;font:14px/1.5 "JetBrains Mono",monospace;overflow-wrap:anywhere}
+#ticket:after{content:"";position:absolute;top:100%;left:0;right:0;height:7px;background:linear-gradient(135deg,#fff1d6 25%,transparent 25%) 0 0/14px 14px,linear-gradient(225deg,#fff1d6 25%,transparent 25%) 0 0/14px 14px}
+.ticketbrand{font:24px Anton,Impact,sans-serif}#ticket h3{margin:3px 0 14px;font:italic bold 34px Georgia,serif}.ticketRow,.ticketTotal{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px dashed #988870}.ticketRow small{display:block}.ticketRow b{white-space:nowrap}
+.ticketTotal{font-size:21px}.panel[data-stage="2"] #sendwa{background:var(--y);color:var(--k)}.panel[data-stage="2"] #sendtry{order:1;background:transparent;color:var(--w);text-transform:none;text-decoration:underline}.panel[data-stage="2"] .pfoot{display:flex;flex-direction:column}.panel[data-stage="2"] .cartBack{order:2}.panel[data-stage="2"] .hint{display:none}
+@media(max-width:700px){.drawer .bd{display:block}.drawer .panel{top:auto;height:auto;max-height:94vh;max-height:94dvh;border-radius:20px 20px 0 0;overflow:hidden}.panel .phead{position:static}.panel .pfoot{padding:8px 16px max(8px,env(safe-area-inset-bottom))}.panel .pbody{flex:1 1 auto}.panel .send:first-of-type{margin-top:6px}}
 </style>
 </head>
 <body>
@@ -523,15 +536,16 @@ body.lock{overflow:hidden}
 
 <span class="demo mono">Demo</span>
 
-<button class="cartbtn" id="cartbtn" type="button" aria-label="Ver mi pedido"><span>Ver pedido · <span id="carttotal"></span></span><span class="count" id="count">0</span></button>
+<button class="cartbtn" id="cartbtn" type="button" aria-label="Ver mi pedido"><span>Ver bolsa · <span id="carttotal"></span></span><span class="count" id="count">0</span></button>
 
 <div class="sheet" id="ficha" role="dialog" aria-modal="true" aria-labelledby="ftitle"><div class="bd" id="fichabd"></div><div class="sh"></div></div>
 <div class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="dtitle">
 <div class="bd" id="backdrop"></div>
 <div class="panel">
-<div class="phead"><h2 id="dtitle">Tu pedido<small id="dcount"></small></h2><button class="close" id="close" type="button" aria-label="Cerrar">×</button></div>
+<div class="phead"><h2 id="dtitle"><span id="cartTitle">Tu bolsa</span><small id="dcount"></small></h2><button class="close" id="close" type="button" aria-label="Cerrar">×</button></div>
 <div class="pbody">
 <div id="lines"></div>
+<article id="ticket" hidden><strong class="ticketbrand">FLAMA</strong><h3>Tu comanda</h3><div id="ticketRows"></div><p id="ticketEntrega"></p><p id="ticketNota"></p><div class="ticketTotal"><span>Total</span><strong id="ticketTotal"></strong></div></article>
 <div class="empty" id="empty" hidden><span class="e" aria-hidden="true">🍔</span><h3>Tu pedido está vacío</h3><p>Sumá unas burgers y volvé acá.</p><button class="btn" type="button" id="tomenu">Ver el menú <span class="ar">→</span></button></div>
 <fieldset id="form">
 <legend>Entrega</legend>
@@ -550,6 +564,7 @@ body.lock{overflow:hidden}
 </div>
 <div class="pfoot" id="pfoot">
 <div class="brk"><span>Subtotal</span><span id="sub">$0</span><span id="envlab" hidden>Envío</span><span id="env" hidden>$0</span><span class="tot">Total</span><b class="tot" id="total">$0</b></div>
+<button class="send try" id="cartNext" type="button">Elegir entrega</button><button class="cartBack" id="cartBack" type="button">Seguir mirando la carta</button>
 <button class="send try" id="sendtry" type="button">Pedir por el chat de la web <span class="ar">→</span></button>
 <button class="send wa" id="sendwa" type="button">Enviar por WhatsApp</button>
 <p class="hint">Te confirmamos el pedido y te pasamos el alias para transferir.</p>
@@ -761,6 +776,41 @@ async function buscarZona() {
 }
 $("dir").addEventListener("input", () => { clearTimeout(geoT); geoT = setTimeout(buscarZona, 900); });
 $("dir").addEventListener("blur", () => { clearTimeout(geoT); if ($("dir").value.trim() !== ultimaDir) buscarZona(); });
+let cartStage = 0;
+function showCartStage(stage) {
+  cartStage = stage;
+  updateCart();
+  document.querySelector(".pbody").scrollTop = 0;
+  $("dtitle").setAttribute("tabindex","-1");
+  $("dtitle").focus({preventScroll:true});
+}
+function paintCartStage(n) {
+  document.querySelector("#drawer .panel").dataset.stage = cartStage;
+  $("cartTitle").textContent = ["Tu bolsa","¿Cómo lo recibís?","Revisá tu pedido"][cartStage];
+  $("lines").hidden = cartStage !== 0;
+  $("form").hidden = !n || cartStage !== 1;
+  $("ticket").hidden = !n || cartStage !== 2;
+  $("cartNext").hidden = cartStage === 2;
+  $("cartNext").textContent = cartStage === 0 ? "Elegir entrega" : "Ver comanda";
+  $("cartBack").textContent = ["Seguir mirando la carta","Volver a la bolsa","Editar entrega"][cartStage];
+  $("sendwa").hidden = $("sendtry").hidden = cartStage !== 2;
+  document.querySelector(".pfoot .hint").hidden = cartStage !== 2;
+  document.querySelector(".brk").hidden = cartStage === 2;
+  if (cartStage !== 2) return;
+  const rows = $("ticketRows"); rows.replaceChildren();
+  for (const x of cart) {
+    const row = mk("div","ticketRow"), label = mk("span",null,x.qty + " × " + (x.nombre || x.label));
+    if (x.detalle) label.append(mk("small",null,x.detalle));
+    row.append(label,mk("b",null,money(x.price*x.qty))); rows.append(row);
+  }
+  const where = entrega() === "envio" ? "Delivery · " + $("dir").value.trim() + " · envío " + money(envio()) : "Retiro en Mitre 670, Luján";
+  $("ticketEntrega").textContent = where + " · " + $("nombre").value.trim();
+  $("ticketNota").textContent = $("coment").value.trim();
+  $("ticketNota").hidden = !$("ticketNota").textContent;
+  $("ticketTotal").textContent = money(subtotal()+envio());
+}
+$("cartNext").onclick = () => { if (cartStage === 0 || validate()) showCartStage(cartStage+1); };
+$("cartBack").onclick = () => { if (cartStage) showCartStage(cartStage-1); else closeDrawer(); };
 function updateCart(bump) {
   const n = cart.reduce((s, x) => s + x.qty, 0);
   $("count").textContent = n; $("carttotal").textContent = money(subtotal());
@@ -782,6 +832,7 @@ function updateCart(bump) {
   $("sub").textContent = money(subtotal());
   $("env").textContent = pend ? (GEO.estado === "fuera" ? "no llega" : "con la dirección") : money(e); $("env").hidden = $("envlab").hidden = !e && !pend;
   $("total").textContent = money(subtotal() + e);
+  paintCartStage(n);
 }
 function message() {
   const z = zonaActual();
@@ -794,6 +845,7 @@ function message() {
 function validate() {
   if (!cart.length) return false;
   if (entrega() === "envio" && !$("dir").value.trim()) { $("dir").focus(); $("dir").placeholder = "Falta la dirección"; return false; }
+  if (entrega() === "envio" && $("dir").value.trim() !== ultimaDir) { clearTimeout(geoT); buscarZona(); return false; }
   if (entrega() === "envio" && GEO.estado === "buscando") return false;
   if (entrega() === "envio" && GEO.estado === "fuera") { $("dir").focus(); return false; }
   if (entrega() === "envio" && !zonaActual()) { if (GEO.estado === "vacio") buscarZona(); else $("zona").focus(); return false; }
@@ -809,6 +861,7 @@ function closeDrawer(desdeAtras) {
 // En el celular el botón "atrás" cierra el carrito en vez de salir de la página
 addEventListener("popstate", () => closeDrawer(true));
 $("cartbtn").onclick = () => {
+  cartStage = 0; updateCart();
   $("drawer").classList.add("open"); document.body.classList.add("lock");
   if (matchMedia("(max-width:700px)").matches && !(history.state && history.state.carrito)) history.pushState({ carrito: 1 }, "");
   $("close").focus({ preventScroll: true });
