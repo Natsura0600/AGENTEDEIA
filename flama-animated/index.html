@@ -14,7 +14,6 @@
 <link rel="icon" type="image/png" href="/img/favicon.png">
 <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
 <link rel="preload" href="/fonts/anton.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/img/burger.webp" as="image" type="image/webp">
 <style>
 @font-face{font-family:Anton;src:url(/fonts/anton.woff2) format("woff2");font-display:swap}
 @font-face{font-family:Archivo;src:url(/fonts/archivo-400.woff2) format("woff2");font-weight:400;font-display:swap}
@@ -85,7 +84,7 @@ button{font:inherit;cursor:pointer;color:inherit}
 .hero .meta span{display:flex;gap:8px;align-items:center}
 .hero .meta i{width:9px;height:9px;border-radius:50%;background:var(--tinta);display:inline-block}
 .hero .meta i.on{background:#1f9d4c;box-shadow:0 0 0 4px #1f9d4c33}
-.foto{position:relative;justify-self:end;width:min(100%,440px,58vh);rotate:3deg;animation:caer 1s var(--ease) .55s both}
+.foto{position:relative;justify-self:end;width:min(100%,500px);rotate:3deg;animation:caer 1s var(--ease) .55s both}
 .foto img{width:100%;aspect-ratio:1136/1338;object-fit:cover;border:3px solid var(--tinta);box-shadow:12px 12px 0 var(--tinta)}
 .foto figcaption{position:absolute;left:-26px;bottom:34px;rotate:-7deg;background:var(--papel);border:2.5px solid var(--tinta);padding:10px 14px;font-weight:800;font-size:15px;line-height:1.25;box-shadow:4px 4px 0 var(--tinta)}
 .foto figcaption b{display:block;font-family:Anton;font-weight:400;font-size:26px;color:var(--ketchup);text-transform:uppercase}
@@ -267,6 +266,138 @@ label{display:block;font-size:14px;font-weight:800;margin:16px 0 6px}
 .hint{color:var(--gris);font-size:13px;margin:12px 0 0;text-align:center}
 
 /* ===== Celular ===== */
+.brasas{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+/* ===== Inicio: burger dibujada ===== */
+.hb{position:relative;justify-self:end;width:min(100%,520px);transition:transform .25s ease-out}
+.hb svg{width:100%;height:auto;overflow:visible;display:block}
+.hb .capa,.mini .capa,.stack .capa{animation:caeCapa .5s cubic-bezier(.34,1.56,.64,1) both;animation-delay:calc(var(--d) + .55s)}
+.mini .capa,.stack .capa{animation-delay:var(--d)}
+.capa:not(.nueva){animation:none}
+@keyframes caeCapa{from{transform:translateY(-260px);opacity:0}60%{opacity:1}}
+.vapor path{fill:none;stroke:#FBF6EA;stroke-width:9;stroke-linecap:round;opacity:0;animation:vapor 3.6s ease-out infinite;animation-delay:calc(var(--i) * .7s + 1.4s)}
+@keyframes vapor{0%{opacity:0;transform:translateY(0)}15%{opacity:.7}100%{opacity:0;transform:translateY(-60px)}}
+.hb svg.puff .vapor path{animation-duration:1.4s;stroke-width:13}
+.hilo{transform-box:fill-box;transform-origin:50% 0;animation:hilo 5s cubic-bezier(.5,1.8,.5,.8) 2.2s infinite}
+@keyframes hilo{0%,72%{transform:scaleY(1)}82%{transform:scaleY(2.6)}90%{transform:scaleY(.8)}96%,100%{transform:scaleY(1)}}
+.pegote{position:absolute;left:2%;bottom:16%;rotate:-9deg;background:var(--ketchup);color:#fff;font-family:Anton;font-size:28px;line-height:.95;text-transform:uppercase;padding:12px 14px;border:3px solid var(--tinta);box-shadow:5px 5px 0 var(--tinta);animation:caer .7s var(--ease) 1.3s both}
+
+/* ===== Escena smash ===== */
+.smash{position:relative;height:420vh;background:var(--plancha);color:var(--papel)}
+.pin{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;display:flex;align-items:center}
+.sgrid{display:grid;grid-template-columns:.85fr 1.15fr;gap:40px;align-items:center}
+.stxt h2{margin:0 0 26px;font-size:clamp(48px,5.6vw,88px);color:var(--mostaza)}
+.spasos{list-style:none;margin:0;padding:0;counter-reset:s}
+.paso{counter-increment:s;padding:12px 0 12px 54px;position:relative;color:#9c8573;font-size:17px;line-height:1.4;transition:color .3s}
+.paso b{display:block;font-size:21px;font-weight:900;color:inherit}
+.paso::before{content:attr(data-n);position:absolute;left:0;top:10px;width:38px;height:38px;display:grid;place-items:center;border:2.5px solid currentColor;border-radius:50%;font-weight:900}
+.paso.on{color:var(--papel)}
+.paso.on::before{background:var(--mostaza);color:var(--tinta);border-color:var(--mostaza)}
+.sbar{height:6px;background:#3a2618;margin-top:22px}
+.sbar i{display:block;height:100%;background:var(--ketchup);transform-origin:0 50%;transform:scaleX(0)}
+.stip{color:#9c8573;font-size:14px;margin:14px 0 0}
+.escenario{position:relative;height:min(80svh,660px);touch-action:pan-y}
+.escenario svg{width:100%;height:100%;overflow:visible}
+#chispas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.sello2{position:absolute;right:2%;top:6%;rotate:6deg;background:var(--mostaza);color:var(--tinta);border:3px solid var(--tinta);box-shadow:6px 6px 0 var(--ketchup);padding:14px 18px 16px;text-align:center;transform:scale(0);transition:transform .45s cubic-bezier(.34,1.56,.64,1)}
+.sello2.on{transform:scale(1)}
+.sello2 b{display:block;font-family:Anton;font-weight:400;font-size:40px;text-transform:uppercase;line-height:1}
+.sello2 span{display:block;font-weight:800;font-size:14px;margin:2px 0 12px}
+.sello2 .btn{min-height:44px;padding:0 16px;font-size:15px}
+
+/* ===== Armá tu burger ===== */
+.armar{padding:120px 0;background:var(--mostaza);border-block:3px solid var(--tinta)}
+.agrid{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:start}
+.armar h2{margin:0;font-size:clamp(56px,7vw,104px)}
+.alead{font-size:19px;max-width:36ch;margin:14px 0 10px}
+.apasos h3{display:flex;align-items:center;gap:12px;font-size:21px;font-weight:900;margin:30px 0 12px}
+.apasos h3 span{width:34px;height:34px;border-radius:50%;background:var(--tinta);color:var(--mostaza);display:grid;place-items:center;font-size:17px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:2.5px solid var(--tinta);background:var(--papel);padding:9px 14px;font-weight:800;font-size:15px;transition:transform .15s,box-shadow .15s}
+.chip:hover{transform:translate(-1px,-1px);box-shadow:3px 3px 0 var(--tinta)}
+.chip[aria-checked="true"]{background:var(--tinta);color:var(--mostaza);box-shadow:3px 3px 0 var(--ketchup)}
+.tams{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tam{border:2.5px solid var(--tinta);background:var(--papel);padding:12px 14px;text-align:left;display:grid;grid-template-columns:1fr auto;align-items:center}
+.tam b{font-size:18px}.tam small{grid-column:1;color:var(--gris);font-size:13px}.tam .pr{grid-column:2;grid-row:1/3;font-weight:900}
+.tam[aria-checked="true"]{background:var(--tinta);color:var(--papel);box-shadow:4px 4px 0 var(--ketchup)}
+.tam[aria-checked="true"] small{color:#cbb9a4}
+.vegb{margin-top:10px;width:100%;display:flex;align-items:center;gap:14px;text-align:left;border:2.5px solid var(--tinta);background:var(--papel);padding:12px 14px;font-weight:800}
+.vegb .t{flex:1}.vegb small{display:block;font-weight:500;color:var(--gris);font-size:13px}
+.vegb .sw,.opt .sw{width:50px;height:30px;border-radius:99px;background:#d9ccb5;position:relative;flex:none;transition:background .2s}
+.vegb .sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0003;transition:transform .2s var(--ease)}
+.vegb[aria-checked="true"] .sw{background:#1f9d4c}.vegb[aria-checked="true"] .sw::after{transform:translateX(20px)}
+.exrow{display:flex;align-items:center;gap:12px;border:2.5px solid var(--tinta);background:var(--papel);padding:10px 12px;margin-bottom:8px;font-weight:800}
+.exrow .t{flex:1}.exrow small{display:block;font-weight:600;color:var(--gris);font-size:13px}
+.exrow.on{box-shadow:4px 4px 0 var(--ketchup)}
+.mesa{position:sticky;top:96px}
+.hoja{background:var(--papel);border:3px solid var(--tinta);box-shadow:10px 10px 0 var(--tinta);padding:26px 28px 28px;rotate:1deg;background-image:radial-gradient(circle at 20% 15%,#fff 0 2px,transparent 3px),radial-gradient(circle at 70% 60%,#efe6d2 0 2px,transparent 3px);background-size:38px 38px,52px 52px}
+.stack{height:300px;display:flex;align-items:flex-end;justify-content:center}
+.stack svg{max-width:100%;max-height:100%;width:auto;height:100%;overflow:visible}
+.hoja h4{font-family:Anton;font-weight:400;font-size:42px;text-transform:uppercase;line-height:1;margin:18px 0 4px}
+.hoja p{margin:0;color:var(--gris)}
+.afoot{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:20px;padding-top:16px;border-top:2px dashed #c9b99f}
+#aPrecio{font-family:Anton;font-weight:400;font-size:44px;color:var(--ketchup);line-height:1}
+#aPrecio.salta{animation:salta .35s cubic-bezier(.34,1.56,.64,1)}
+@keyframes salta{40%{transform:scale(1.15) rotate(-3deg)}}
+.mini{height:150px;display:flex;align-items:flex-end;justify-content:center;margin:8px 0 0}
+.mini[hidden]{display:none}
+.mini svg{height:100%;width:auto;max-width:100%;overflow:visible}
+
+/* ===== Reloj de la plancha ===== */
+.relojbox{display:flex;align-items:center;gap:22px;margin-top:34px}
+#reloj{width:150px;height:150px;flex:none;overflow:visible}
+#reloj .cara{fill:#2A1B12;stroke:#4a3527;stroke-width:3}
+#reloj .franja{fill:none;stroke:var(--neon);stroke-width:12;stroke-linecap:round;filter:drop-shadow(0 0 6px var(--neon))}
+#reloj .franja.off{stroke:#5a4535;filter:none}
+#reloj .marcas line{stroke:#7a6352;stroke-width:3}
+#reloj text{fill:#e6d8c9;font-size:15px;font-weight:800;font-family:Archivo}
+#reloj .aguja line{stroke:var(--mostaza);stroke-width:6;stroke-linecap:round}
+#reloj .aguja circle{fill:var(--mostaza)}
+#relojTxt{margin:0;font-weight:700;color:var(--papel);max-width:24ch}
+
+/* ===== Toldo del pie ===== */
+.toldo{height:70px;margin-top:-1px;transform-origin:50% 0;animation:toldo 4s ease-in-out infinite;position:relative;z-index:1}
+.toldo svg{width:100%;height:100%;display:block}
+@keyframes toldo{0%,100%{transform:skewX(-3deg)}50%{transform:skewX(3deg)}}
+.foto.chica{width:min(100%,300px);justify-self:start;margin-bottom:10px;animation:none;rotate:-3deg}
+.foto.chica figcaption{left:auto;right:-16px;bottom:18px}
+
+@media (max-width:900px){
+  .sgrid,.agrid{grid-template-columns:1fr}
+  .hb{justify-self:center;width:min(78%,300px);order:-1;margin:-10px auto 0}
+  .pegote{font-size:17px;padding:7px 9px;left:-6%;bottom:6%;box-shadow:3px 3px 0 var(--tinta)}
+  .mesa{position:sticky;top:64px;z-index:3;order:-1}
+  .hoja{padding:12px 16px 14px;rotate:0deg;box-shadow:6px 6px 0 var(--tinta)}
+  .stack{height:150px}
+  .hoja h4{font-size:26px;margin:6px 0 0}
+  .hoja p{display:none}
+  .afoot{margin-top:8px;padding-top:8px}
+  #aPrecio{font-size:30px}
+  .afoot .btn{min-height:44px;padding:0 14px;font-size:14px}
+}
+@media (max-width:700px){
+  .smash{height:380vh}
+  .sgrid{gap:6px;align-content:center}
+  .escenario{height:48svh;order:-1}
+  .stxt h2{font-size:34px;margin:0 0 6px}
+  .paso{display:none;padding:6px 0 4px 48px;font-size:15px}
+  .paso.on{display:block}
+  .paso b{font-size:18px}
+  .paso::before{top:6px;width:34px;height:34px}
+  .sbar{margin-top:10px}
+  .stip{font-size:13px;margin-top:8px}
+  .sello2{top:2%;right:0;padding:10px 12px 12px}
+  .sello2 b{font-size:28px}
+  .armar{padding:70px 0}
+  .relojbox{gap:14px}
+  #reloj{width:120px;height:120px}
+}
+@media (prefers-reduced-motion:reduce){
+  .smash{height:auto}
+  .pin{position:static;height:auto;padding:80px 0}
+  .paso{display:block!important;color:var(--papel)}
+  .vapor path{opacity:.5!important;animation:none!important}
+  .toldo,.hilo{animation:none}
+}
 @media (max-width:900px){
   .hero .grid,.mgrid,.bar .grid,.donde .grid{grid-template-columns:1fr}
   .foto{justify-self:center;width:min(82%,420px);margin-top:10px}
@@ -347,24 +478,81 @@ label{display:block;font-size:14px;font-weight:800;margin:16px 0 6px}
 <body>
 <header class="nav" id="nav"><div class="wrap">
 <a class="logo" href="#top" aria-label="Flama, inicio"><img src="/img/logo-round.webp" alt="" width="46" height="46"><span>FLAMA</span></a>
-<nav aria-label="Principal"><a class="l" href="#menu">Menú</a><a class="l" href="#bar">El bar</a><a class="l" href="#donde">Dónde estamos</a><a class="btn" href="#menu">Armar pedido</a></nav>
+<nav aria-label="Principal"><a class="l" href="#armar">Armá tu burger</a><a class="l" href="#menu">Menú</a><a class="l" href="#bar">El bar</a><a class="l" href="#donde">Dónde estamos</a><a class="btn" href="#menu">Armar pedido</a></nav>
 </div></header>
 
 <main id="top">
 <section class="hero" aria-labelledby="h1">
+<canvas id="brasas" class="brasas" aria-hidden="true"></canvas>
 <div class="wrap grid">
 <div class="left">
 <h1 class="word" id="h1" aria-label="Flama"><span style="--i:0" aria-hidden="true">F</span><span style="--i:1" aria-hidden="true">L</span><span style="--i:2" aria-hidden="true">A</span><span style="--i:3" aria-hidden="true">M</span><span style="--i:4" aria-hidden="true">A</span></h1>
 <svg class="ketchup" viewBox="0 0 600 90" aria-hidden="true"><path class="main" pathLength="1" d="M8 40 C 70 70, 120 10, 190 38 S 300 70, 360 34 S 470 12, 520 44 C 545 58, 565 52, 588 36"/><path class="drip" pathLength="1" d="M360 36 C 362 52, 358 64, 361 80"/><ellipse class="gota" cx="361" cy="82" rx="7" ry="9"/></svg>
 <p class="lead">Smash burgers, papas con todo y birra tirada. <b>Mitre 670, Luján.</b> Desde 2017 prendiendo la plancha.</p>
-<div class="ctas"><a class="btn" href="#menu">Armar mi pedido</a><a class="btn claro" href="#bar">Conocer el bar</a></div>
+<div class="ctas"><a class="btn" href="#menu">Armar mi pedido</a><a class="btn claro" href="#armar">Armá tu burger</a></div>
 <div class="meta"><span><i id="estadoDot"></i><span id="estado">Abrimos de martes a domingo a la noche</span></span><span>Retiro o delivery</span></div>
 </div>
-<figure class="foto"><img src="/img/burger.webp" alt="Burger doble con cheddar y la palabra Amén escrita con ketchup, sobre el papel de Flama" width="1136" height="1338" fetchpriority="high"><figcaption><b>Doble cheddar</b>con fe y con ketchup</figcaption></figure>
+<div class="hb"><svg id="heroBurger" role="img" aria-label="Burger doble de Flama con cheddar, bacon y cebolla grillada"></svg><span class="pegote">Doble<br>con todo</span></div>
 </div>
 </section>
 
 <div class="papel" aria-hidden="true"><div class="row" id="papel"></div></div>
+
+<section class="smash" id="smash" aria-labelledby="stit">
+<div class="pin"><div class="wrap sgrid">
+<div class="stxt">
+<h2 class="anton" id="stit">Así se hace una smash</h2>
+<ol class="spasos">
+<li class="paso on" data-n="1"><b>A la plancha</b>Una bola de carne sobre la plancha bien caliente.</li>
+<li class="paso" data-n="2"><b>Smash</b>La aplastamos fuerte para que quede finita y con los bordes crocantes.</li>
+<li class="paso" data-n="3"><b>Cheddar</b>Arriba va el cheddar, que se derrite con el calor.</li>
+<li class="paso" data-n="4"><b>Bacon y cebolla grillada</b>Lo que lleva la Oklahoma, la más pedida.</li>
+<li class="paso" data-n="5"><b>Al pan y a tu casa</b>Se arma, se envuelve en el papel de Flama y sale.</li>
+</ol>
+<div class="sbar" aria-hidden="true"><i id="barra"></i></div>
+<p class="stip">Bajá para cocinarla. Tocá la plancha y saltan chispas.</p>
+</div>
+<div class="escenario" id="escenario">
+<svg id="smashsvg" viewBox="-200 -120 400 480" role="img" aria-label="Una burger smash que se arma sobre la plancha">
+<defs><radialGradient id="calor" cx="50%" cy="0%" r="70%"><stop offset="0" stop-color="#FF4A2B" stop-opacity=".55"/><stop offset="1" stop-color="#FF4A2B" stop-opacity="0"/></radialGradient></defs>
+<ellipse cx="0" cy="300" rx="230" ry="60" fill="url(#calor)"/>
+<rect x="-190" y="300" width="380" height="22" fill="#3A2618" stroke="#000" stroke-width="4"/>
+<rect x="-190" y="322" width="380" height="10" fill="#140B06"/>
+<g id="panab"></g>
+<g id="pila"><g id="bola"></g><g id="carne1"></g><g id="queso"></g><g id="bacon1"></g><g id="ceb"></g></g>
+<g id="pantop"></g>
+<g id="press"><rect x="-150" y="-16" width="300" height="16" fill="#B9C1C5" stroke="#1B110B" stroke-width="4"/><rect x="-14" y="-150" width="28" height="136" fill="#6E4A2E" stroke="#1B110B" stroke-width="4"/><rect x="-40" y="-40" width="80" height="26" fill="#9AA3A8" stroke="#1B110B" stroke-width="4"/></g>
+</svg>
+<canvas id="chispas" aria-hidden="true"></canvas>
+<div class="sello2" id="sello"><b>Oklahoma</b><span>La más pedida</span><button class="btn" type="button" id="pedirOk">Pedir esta</button></div>
+</div>
+</div></div>
+</section>
+
+<section class="armar" id="armar" aria-labelledby="atit">
+<div class="wrap agrid">
+<div class="apasos">
+<h2 class="anton" id="atit">Armá tu burger</h2>
+<p class="alead">Elegí, sumale lo que quieras y mirá cómo se arma. El precio se actualiza solo.</p>
+<h3><span>1</span>Elegí la burger</h3>
+<div class="chips" id="aBurgers" role="radiogroup" aria-label="Burger"></div>
+<h3><span>2</span>¿Simple o doble?</h3>
+<div class="tams" id="aSize" role="radiogroup" aria-label="Tamaño"></div>
+<button class="vegb" id="aVeg" type="button" role="switch" aria-checked="false"><span class="t">Hacerla veggie<small>Medallón vegetal en vez de carne</small></span><span class="sw"></span></button>
+<h3><span>3</span>Sumale extras</h3>
+<div id="aExtras"></div>
+</div>
+<div class="mesa">
+<div class="hoja">
+<div class="stack" id="aStack" aria-live="polite"></div>
+<h4 id="aNombre"></h4>
+<p id="aIng"></p>
+<div class="afoot"><b id="aPrecio">$0</b><button class="btn" type="button" id="aAgregar">Agregar al pedido</button></div>
+</div>
+</div>
+</div>
+</section>
+
 
 <section class="menu" id="menu" aria-labelledby="mtit">
 <div class="wrap">
@@ -393,6 +581,7 @@ label{display:block;font-size:14px;font-weight:800;margin:16px 0 6px}
 <li data-d="0"><span>Domingo</span><span>19:30 a 00:00</span></li>
 <li data-d="1"><span>Lunes</span><span>Cerrado</span></li>
 </ul>
+<div class="relojbox"><svg id="reloj" viewBox="-140 -140 280 280" aria-hidden="true"></svg><p id="relojTxt"></p></div>
 </div>
 </div>
 </section>
@@ -412,7 +601,7 @@ label{display:block;font-size:14px;font-weight:800;margin:16px 0 6px}
 <section class="donde" id="donde" aria-labelledby="dtit2">
 <div class="wrap grid">
 <h2 class="anton" id="dtit2">Mitre 670<small>Luján, Buenos Aires</small></h2>
-<div class="acc">
+<div class="acc"><figure class="foto chica"><img src="/img/burger.webp" alt="Burger doble con cheddar y la palabra Amén escrita con ketchup, sobre el papel de Flama" width="1136" height="1338" loading="lazy"><figcaption><b>Amén</b>escrito con ketchup</figcaption></figure>
 <p>Pedí para retirar y pasá a buscarlo, o quedate a comer en la barra.</p>
 <a class="btn" href="https://maps.google.com/?q=Bartolom%C3%A9+Mitre+670,+Luj%C3%A1n,+Buenos+Aires" target="_blank" rel="noopener">Cómo llegar</a>
 <a class="btn claro" href="https://instagram.com/flama_birra_burgers" target="_blank" rel="noopener">Instagram @flama_birra_burgers</a>
@@ -420,6 +609,7 @@ label{display:block;font-size:14px;font-weight:800;margin:16px 0 6px}
 </div>
 </section>
 </main>
+<div class="toldo" aria-hidden="true"><svg viewBox="0 0 1200 96" preserveAspectRatio="none"><defs><pattern id="rayas" width="120" height="96" patternUnits="userSpaceOnUse"><rect width="60" height="96" fill="#D8261C"/><rect x="60" width="60" height="96" fill="#FBF6EA"/></pattern></defs><path d="M0 0 H1200 V60 Q1170 96 1140 60 Q1110 96 1080 60 Q1050 96 1020 60 Q990 96 960 60 Q930 96 900 60 Q870 96 840 60 Q810 96 780 60 Q750 96 720 60 Q690 96 660 60 Q630 96 600 60 Q570 96 540 60 Q510 96 480 60 Q450 96 420 60 Q390 96 360 60 Q330 96 300 60 Q270 96 240 60 Q210 96 180 60 Q150 96 120 60 Q90 96 60 60 Q30 96 0 60 Z" fill="url(#rayas)" stroke="#1B110B" stroke-width="4"/></svg></div>
 <footer><div class="wrap"><span>© Flama Birra & Burgers</span><span>Web por <a href="https://picturewebdev.vercel.app" target="_blank" rel="noopener">Picture Web Dev</a></span></div></footer>
 
 <button class="cartbtn" id="cartbtn" type="button" aria-label="Ver mi pedido"><span>Ver pedido · <span id="carttotal"></span></span><span class="count" id="count">0</span></button>
@@ -527,6 +717,7 @@ function abrirFicha(p) {
   const close = mk("button", "x", "×"); close.type = "button"; close.setAttribute("aria-label", "Cerrar"); close.onclick = cerrarFicha;
   const scr = mk("div", "scr");
   if (FOTOS[p.id]) { const im = mk("img", "ph"); im.src = `/api/menu?foto=${p.id}&v=${FOTOS[p.id]}`; im.alt = p.nombre; scr.append(im); }
+  const mini = mk("div", "mini"); mini.setAttribute("aria-hidden", "true"); scr.append(mini);
   const h = mk("h3", null, p.nombre); h.id = "ftitle"; scr.append(h);
   if (p.desc) scr.append(ingredientes(p.desc));
   const radio = (txt, sub, extraTxt, on, fn) => { const b = mk("button", "opt"); b.type = "button"; b.setAttribute("role", "radio"); b.setAttribute("aria-checked", String(on)); const t = mk("span", "t", txt); if (sub) t.append(mk("small", null, sub)); b.append(mk("span", "r"), t, mk("span", "p", extraTxt)); b.onclick = fn; return b; };
@@ -562,7 +753,7 @@ function abrirFicha(p) {
   qm.onclick = () => { st.qty = Math.max(1, st.qty - 1); act(); }; qp.onclick = () => { st.qty = Math.min(20, st.qty + 1); act(); };
   q.append(qm, qn, qp);
   const go = mk("button", "go"); go.type = "button";
-  function act() { qn.textContent = st.qty; qm.disabled = st.qty <= 1; go.replaceChildren(mk("span", null, `Agregar ${st.qty}`), mk("span", null, money(precio() * st.qty))); }
+  function act() { pintarMini(mini, p, st); qn.textContent = st.qty; qm.disabled = st.qty <= 1; go.replaceChildren(mk("span", null, `Agregar ${st.qty}`), mk("span", null, money(precio() * st.qty))); }
   go.onclick = () => {
     const exTxt = exs.filter((e) => st.ext[e.id]).map((e) => `${st.ext[e.id] > 1 ? st.ext[e.id] + " " : ""}${e.nombre.toLowerCase()}`);
     const detalle = [tam && st.size, st.veg && "veggie", ...exTxt.map((x) => "+ " + x), st.nota && `(${st.nota})`].filter(Boolean).join(" ");
@@ -679,6 +870,56 @@ function vaciar() { cart.length = 0; ["dir", "nombre", "coment"].forEach((i) => 
 $("sendwa").onclick = () => { if (!validate()) return; const url = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(message())}`; vaciar(); window.open(url, "_blank") || (location.href = url); };
 
 
+// ===== Dibujo de la burger por capas (SVG con el trazo grueso del logo impreso) =====
+const TINTA = "#1B110B";
+const BURGER = {
+  panAbajo: { h: 34, svg: (y) => `<path d="M-112 ${y + 4} Q-112 ${y} -104 ${y} H104 Q112 ${y} 112 ${y + 4} V${y + 18} Q112 ${y + 34} 92 ${y + 34} H-92 Q-112 ${y + 34} -112 ${y + 18} Z" fill="#E9A53C" stroke="${TINTA}" stroke-width="4"/><path d="M-96 ${y + 10} H96" stroke="#F6C46E" stroke-width="4" stroke-linecap="round"/>` },
+  carne: { h: 26, svg: (y, veg) => {
+    const pts = []; for (let i = 0; i <= 24; i++) { const x = -120 + i * 10; pts.push(`${x},${y + 3 + (i % 2 ? 2 : -1)}`); }
+    for (let i = 24; i >= 0; i--) { const x = -120 + i * 10; pts.push(`${x + (i % 3 - 1) * 2},${y + 23 + (i % 2 ? 2 : 0)}`); }
+    const c = veg ? "#5E6A2C" : "#5B2E16", c2 = veg ? "#7F8C3D" : "#8A4B25";
+    return `<polygon points="${pts.join(" ")}" fill="${c}" stroke="${TINTA}" stroke-width="4" stroke-linejoin="round"/><path d="M-100 ${y + 10} q12 -4 24 0 M-40 ${y + 12} q14 -4 28 0 M30 ${y + 9} q12 -4 24 0 M80 ${y + 13} q10 -3 20 0" stroke="${c2}" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+  } },
+  cheddar: { h: 10, svg: (y) => `<path d="M-114 ${y} H114 V${y + 9} H86 q-4 14 -10 0 H34 q-5 22 -12 0 H-30 q-4 12 -9 0 H-80 q-5 18 -11 0 H-114 Z" fill="#F7B500" stroke="${TINTA}" stroke-width="4" stroke-linejoin="round"/>` },
+  bacon: { h: 12, svg: (y) => `<path d="M-108 ${y + 6} q18 -10 36 0 t36 0 t36 0 t36 0 t36 0 t36 0" stroke="${TINTA}" stroke-width="14" fill="none" stroke-linecap="round"/><path d="M-108 ${y + 6} q18 -10 36 0 t36 0 t36 0 t36 0 t36 0 t36 0" stroke="#B8321F" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M-108 ${y + 6} q18 -10 36 0 t36 0 t36 0 t36 0 t36 0 t36 0" stroke="#F2C6A4" stroke-width="2.5" fill="none" stroke-dasharray="10 9"/>` },
+  cebolla: { h: 12, svg: (y) => `<path d="M-100 ${y + 8} q14 -12 28 0 M-60 ${y + 6} q18 -12 36 2 M-16 ${y + 8} q14 -14 30 0 M28 ${y + 7} q16 -12 32 0 M70 ${y + 8} q14 -10 30 -1" stroke="${TINTA}" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M-100 ${y + 8} q14 -12 28 0 M-60 ${y + 6} q18 -12 36 2 M-16 ${y + 8} q14 -14 30 0 M28 ${y + 7} q16 -12 32 0 M70 ${y + 8} q14 -10 30 -1" stroke="#D99A4E" stroke-width="4.5" fill="none" stroke-linecap="round"/>` },
+  panArriba: { h: 70, svg: (y) => `<path d="M-114 ${y + 66} C-116 ${y + 18} -60 ${y} 0 ${y} S116 ${y + 18} 114 ${y + 66} Q114 ${y + 72} 106 ${y + 72} H-106 Q-114 ${y + 72} -114 ${y + 66} Z" fill="#EBA640" stroke="${TINTA}" stroke-width="4"/><path d="M-70 ${y + 26} Q-40 ${y + 12} -6 ${y + 14}" stroke="#F8D08A" stroke-width="7" fill="none" stroke-linecap="round"/>` },
+};
+// Pila de capas de abajo hacia arriba. Devuelve el SVG y su alto
+function pilaSVG(capas, veg, desde) {
+  let base = 0, out = ""; const ys = [];
+  capas.forEach((k, i) => {
+    const c = BURGER[k], y = base - c.h; ys.push(y);
+    out += `<g class="capa${i >= desde ? " nueva" : ""}" style="--d:${(i - desde) * 70}ms">${c.svg(y, veg)}</g>`;
+    base = y + (k === "cheddar" ? 4 : 3);
+  });
+  return { out, alto: -base, ys };
+}
+// Burger en vivo dentro de la ficha: crece con doble, extras, bacon y veggie
+function pintarMini(caja, p, st) {
+  if (p.tipo !== "tamanos") { caja.hidden = true; return; }
+  const ing = (p.desc || "").toLowerCase();
+  const extCarne = Object.entries(st.ext).filter(([k]) => /carne/.test(k)).reduce((s, [, v]) => s + v, 0);
+  const extBacon = Object.entries(st.ext).filter(([k]) => /bacon/.test(k)).reduce((s, [, v]) => s + v, 0);
+  const carnes = Math.min(6, (st.size === "doble" ? 2 : 1) + extCarne);
+  const capas = ["panAbajo"];
+  for (let i = 0; i < carnes; i++) { capas.push("carne"); if (/cheddar|dambo|roquefort/.test(ing)) capas.push("cheddar"); }
+  const bacons = Math.min(4, (/bacon/.test(ing) ? 1 : 0) + extBacon);
+  for (let i = 0; i < bacons; i++) capas.push("bacon");
+  if (/cebolla/.test(ing)) capas.push("cebolla");
+  capas.push("panArriba");
+  const firma = capas.join() + st.veg;
+  if (caja.dataset.f === firma) return;
+  // Las capas que cambian caen desde arriba (desde la primera distinta)
+  const prev = caja.dataset.f ? caja.dataset.f.replace(/(true|false)$/, "").split(",") : [];
+  let desde = 0; while (desde < capas.length && prev[desde] === capas[desde]) desde++;
+  if (!prev.length) desde = 0; else if (caja.dataset.f.endsWith(String(!st.veg))) desde = Math.min(desde, 1);
+  caja.dataset.f = firma;
+  const { out, alto } = pilaSVG(capas, st.veg, desde);
+  caja.hidden = false;
+  caja.innerHTML = `<svg viewBox="-130 ${-alto - 8} 260 ${alto + 16}" role="img" aria-label="Así queda tu burger">${out}</svg>`;
+}
+
 // ===== Menú impreso: filas con nombre, ingredientes, precios y un "+" =====
 function fly(from) {
   const r = from.getBoundingClientRect(), x0 = r.left + r.width / 2, y0 = r.top + r.height / 2;
@@ -756,6 +997,250 @@ new IntersectionObserver((es, o) => es.forEach((e) => { if (e.isIntersecting) { 
 })();
 
 renderMenu(); updateCart();
+// ===== Inicio: burger dibujada con vapor y un hilo de cheddar que se estira =====
+(function () {
+  const svg = $("heroBurger"); if (!svg) return;
+  const capas = ["panAbajo", "carne", "cheddar", "bacon", "carne", "cheddar", "cebolla", "panArriba"];
+  const { out, alto, ys } = pilaSVG(capas, false, 0);
+  const yQ = ys[5]; // cheddar de arriba
+  const movil = matchMedia("(max-width:700px)").matches;
+  const nVap = movil ? 3 : 5;
+  const vapor = Array.from({ length: nVap }, (_, i) => { const x = -70 + i * (140 / Math.max(1, nVap - 1)); return `<path style="--i:${i}" d="M${x} ${-alto - 14} c-14 -18 14 -36 0 -56 s-14 -38 0 -58"/>`; }).join("");
+  svg.setAttribute("viewBox", `-150 ${-alto - 150} 300 ${alto + 170}`);
+  svg.innerHTML = `<defs><filter id="humo" x="-50%" y="-50%" width="200%" height="200%"><feTurbulence type="fractalNoise" baseFrequency="0.012 0.04" numOctaves="2" seed="3"><animate attributeName="seed" values="1;40" dur="7s" repeatCount="indefinite"/></feTurbulence><feDisplacementMap in="SourceGraphic" scale="18"/></filter></defs>
+  <g class="vapor" filter="url(#humo)">${vapor}</g>
+  <ellipse cx="0" cy="6" rx="128" ry="12" fill="#1B110B" opacity=".18"/>
+  <g class="pilaHero">${out}</g>
+  <path class="hilo" d="M74 ${yQ + 8} q5 0 8 0 v12 q-4 10 -8 0 z" fill="#F7B500" stroke="#1B110B" stroke-width="3.5" stroke-linejoin="round"/>`;
+  // Al pasar por arriba, el vapor sale más fuerte un segundo
+  let t = 0;
+  const puff = () => { svg.classList.add("puff"); clearTimeout(t); t = setTimeout(() => svg.classList.remove("puff"), 1000); };
+  svg.addEventListener("pointerenter", puff); svg.addEventListener("pointerdown", puff);
+})();
+
+// ===== Armá tu burger: elegís, caen las capas y el precio se actualiza =====
+(function () {
+  const sec = $("armar"); if (!sec) return;
+  const burgers = CARTA.productos.filter((p) => p.tipo === "tamanos" && p.estado !== "oculto");
+  const exs = CARTA.extras.filter((e) => !e.agotado);
+  let p = burgers.find((b) => b.id === "oklahoma") || burgers[0];
+  const st = { size: "simple", veg: false, ext: Object.fromEntries(exs.map((e) => [e.id, 0])), nota: "", qty: 1 };
+  const precio = () => p[st.size] + exs.reduce((s, e) => s + st.ext[e.id] * e.precio, 0);
+  const chips = $("aBurgers"), sizes = $("aSize"), veg = $("aVeg"), exBox = $("aExtras");
+  // 1. La burger
+  burgers.forEach((b) => {
+    const c = mk("button", "chip", b.nombre); c.type = "button"; c.setAttribute("role", "radio"); c.dataset.id = b.id;
+    c.onclick = () => { p = b; pintar(true); }; chips.append(c);
+  });
+  // 2. Tamaño
+  [["simple", "Simple", "1 medallón"], ["doble", "Doble", "2 medallones"]].forEach(([k, t, s]) => {
+    const b = mk("button", "tam"); b.type = "button"; b.setAttribute("role", "radio"); b.dataset.k = k;
+    b.append(mk("b", null, t), mk("small", null, s), mk("span", "pr", ""));
+    b.onclick = () => { st.size = k; pintar(); }; sizes.append(b);
+  });
+  veg.onclick = () => { st.veg = !st.veg; pintar(); };
+  // 3. Extras
+  exs.forEach((e) => {
+    const r = mk("div", "exrow"); const t = mk("span", "t", e.nombre); t.append(mk("small", null, "+" + money(e.precio)));
+    const s = mk("div", "stp2"); const mi = mk("button", null, "−"), n = mk("b", null, "0"), pl = mk("button", null, "+");
+    mi.type = pl.type = "button"; mi.setAttribute("aria-label", "Quitar " + e.nombre); pl.setAttribute("aria-label", "Sumar " + e.nombre);
+    mi.onclick = () => { st.ext[e.id] = Math.max(0, st.ext[e.id] - 1); pintar(); };
+    pl.onclick = () => { st.ext[e.id] = Math.min(5, st.ext[e.id] + 1); pintar(); };
+    s.append(mi, n, pl); r.append(t, s); r._n = n; r._mi = mi; r._pl = pl; r._id = e.id; exBox.append(r);
+  });
+  function pintar(cambioBurger) {
+    chips.querySelectorAll(".chip").forEach((c) => c.setAttribute("aria-checked", String(c.dataset.id === p.id)));
+    sizes.querySelectorAll(".tam").forEach((b) => { b.setAttribute("aria-checked", String(b.dataset.k === st.size)); b.querySelector(".pr").textContent = money(p[b.dataset.k]); });
+    veg.setAttribute("aria-checked", String(st.veg));
+    exBox.querySelectorAll(".exrow").forEach((r) => { r._n.textContent = st.ext[r._id]; r._mi.disabled = !st.ext[r._id]; r._pl.disabled = st.ext[r._id] >= 5; r.classList.toggle("on", st.ext[r._id] > 0); });
+    const caja = $("aStack"); if (cambioBurger) caja.dataset.f = "";
+    pintarMini(caja, p, st);
+    $("aNombre").textContent = p.nombre; $("aIng").textContent = p.desc.replace(/\.$/, "");
+    const pr = $("aPrecio"); pr.textContent = money(precio()); pr.classList.remove("salta"); void pr.offsetWidth; pr.classList.add("salta");
+  }
+  $("aAgregar").onclick = () => {
+    const exTxt = exs.filter((e) => st.ext[e.id]).map((e) => `${st.ext[e.id] > 1 ? st.ext[e.id] + " " : ""}${e.nombre.toLowerCase()}`);
+    const detalle = [st.size, st.veg && "veggie", ...exTxt.map((x) => "+ " + x)].filter(Boolean).join(" ");
+    const label = [p.nombre, st.size, st.veg ? "veggie" : "", exTxt.length ? "+ " + exTxt.join(" + ") : ""].filter(Boolean).join(" ");
+    agregar({ id: p.id, nombre: p.nombre, detalle, label, price: precio(), qty: 1 }, $("aAgregar"), "✓ Sumada al pedido");
+  };
+  pintar(true);
+})();
+
+// ===== Reloj de la plancha: la aguja barre hasta la hora actual cuando aparece =====
+(function () {
+  const svg = $("reloj"); if (!svg) return;
+  const ahora = new Date(new Date().toLocaleString("en-US", { timeZone: "America/Argentina/Buenos_Aires" }));
+  const d = ahora.getDay(), min = ahora.getHours() * 60 + ahora.getMinutes();
+  const cierra = d === 5 || d === 6 ? 25 * 60 : 24 * 60, abre = 19 * 60 + 30;
+  // Reloj de 12 horas: 19:30 queda en las 7:30
+  const ang = (m) => ((m / 60) % 12) / 12 * 360 - 90;
+  const pt = (a, r) => [Math.cos(a * Math.PI / 180) * r, Math.sin(a * Math.PI / 180) * r];
+  const arco = (a1, a2, r) => { const [x1, y1] = pt(a1, r), [x2, y2] = pt(a2, r); let dif = (a2 - a1 + 360) % 360; return `M${x1} ${y1} A${r} ${r} 0 ${dif > 180 ? 1 : 0} 1 ${x2} ${y2}`; };
+  const cerradoHoy = d === 1;
+  const marcas = Array.from({ length: 12 }, (_, i) => { const [x1, y1] = pt(i * 30 - 90, 88), [x2, y2] = pt(i * 30 - 90, i % 3 ? 96 : 100); return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`; }).join("");
+  const etq = (m, txt) => { const [x, y] = pt(ang(m), 124); return `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="middle">${txt}</text>`; };
+  svg.innerHTML = `<circle r="104" class="cara"/><path class="franja${cerradoHoy ? " off" : ""}" d="${arco(ang(abre), ang(cierra), 92)}"/>
+  <g class="marcas">${marcas}</g>${etq(abre, "19:30")}${etq(24 * 60, "00:00")}${cierra > 24 * 60 ? etq(cierra, "01:00") : ""}
+  <g class="aguja"><line x1="0" y1="10" x2="0" y2="-80"/><circle r="9"/></g>`;
+  const aguja = svg.querySelector(".aguja");
+  const destino = ((min / 60) % 12) / 12 * 360;
+  const ok = (d !== 1 && min >= abre) || (((d + 6) % 7) !== 1 && min < (((d + 6) % 7) === 5 || ((d + 6) % 7) === 6 ? 60 : 0));
+  $("relojTxt").textContent = cerradoHoy ? "Hoy lunes la plancha descansa." : ok ? "Ahora mismo la plancha está prendida." : `Hoy prendemos la plancha a las 19:30 y cerramos ${cierra > 24 * 60 ? "a la 01:00" : "a medianoche"}.`;
+  if (quieto) { aguja.style.transform = `rotate(${destino}deg)`; return; }
+  new IntersectionObserver((es, o) => es.forEach((e) => { if (e.isIntersecting) { aguja.animate([{ transform: "rotate(0deg)" }, { transform: `rotate(${destino + 360}deg)` }], { duration: 1800, easing: "cubic-bezier(.22,1,.36,1)", fill: "forwards" }); o.disconnect(); } }), { threshold: .5 }).observe(svg);
+})();
+
+// ===== Escena "Así se hace una smash": el scroll arma la burger =====
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const tramo = (p, a, b) => clamp((p - a) / (b - a));
+const lerp = (a, b, t) => a + (b - a) * t;
+const salida = (t) => 1 - Math.pow(1 - t, 3);
+const rebote = (t) => { const n = 7.5625, d = 2.75; if (t < 1 / d) return n * t * t; if (t < 2 / d) return n * (t -= 1.5 / d) * t + .75; if (t < 2.5 / d) return n * (t -= 2.25 / d) * t + .9375; return n * (t -= 2.625 / d) * t + .984375; };
+
+(function () {
+  const sec = $("smash"); if (!sec) return;
+  const svg = $("smashsvg"), cv = $("chispas"), cx = cv.getContext("2d");
+  const capa = (id, html) => { const g = svg.querySelector("#" + id); g.innerHTML = html; return g; };
+  // Capas en reposo sobre la plancha (y = 300). La carne aplastada queda arriba de y = 274
+  const gBola = capa("bola", `<circle cx="0" cy="258" r="42" fill="#7A3A1A" stroke="${TINTA}" stroke-width="4"/><path d="M-20 240 q8 -6 16 0 M6 262 q8 -5 16 0 M-26 270 q6 -4 12 0" stroke="#A35A2C" stroke-width="4" fill="none" stroke-linecap="round"/>`);
+  const gCarne = capa("carne1", BURGER.carne.svg(274));
+  const gQueso = capa("queso", BURGER.cheddar.svg(266));
+  const gBacon = capa("bacon1", BURGER.bacon.svg(256));
+  const gCeb = capa("ceb", BURGER.cebolla.svg(246));
+  const gPanA = capa("panab", BURGER.panAbajo.svg(266));
+  const gPanT = capa("pantop", BURGER.panArriba.svg(150));
+  const gPila = svg.querySelector("#pila"), gPress = svg.querySelector("#press"), sello = $("sello"), pasos = [...sec.querySelectorAll(".paso")];
+  const tf = (g, x, y, sx = 1, sy = 1, o = 1) => { g.setAttribute("transform", `translate(${x} ${y}) scale(${sx} ${sy})`); g.style.opacity = o; };
+
+  // Partículas: chispas y grasa que saltan de la plancha
+  let parts = [], vivo = false, ult = 0;
+  function tam() { const r = cv.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1); cv.width = r.width * d; cv.height = r.height * d; cx.setTransform(d, 0, 0, d, 0, 0); }
+  tam(); addEventListener("resize", tam);
+  // Pasa coordenadas del dibujo (viewBox) a píxeles del lienzo
+  function aPx(x, y) { const vb = svg.viewBox.baseVal, r = svg.getBoundingClientRect(), c = cv.getBoundingClientRect(), k = Math.min(r.width / vb.width, r.height / vb.height); const ox = r.left - c.left + (r.width - vb.width * k) / 2, oy = r.top - c.top + (r.height - vb.height * k) / 2; return [ox + (x - vb.x) * k, oy + (y - vb.y) * k, k]; }
+  function chispas(x, y, n, fuerza = 1) {
+    const [px, py, k] = aPx(x, y);
+    for (let i = 0; i < n; i++) {
+      const a = Math.PI + Math.random() * Math.PI, v = (2 + Math.random() * 6) * fuerza * Math.max(.6, k);
+      parts.push({ x: px + (Math.random() - .5) * 220 * k, y: py, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 1, v: 1, s: 1.5 + Math.random() * 2.5, c: Math.random() < .55 ? "#FFB23A" : Math.random() < .5 ? "#FF4A2B" : "#FFF1C4" });
+    }
+    if (!vivo) { vivo = true; requestAnimationFrame(cuadro); }
+  }
+  function humo(x, y) { const [px, py, k] = aPx(x, y); parts.push({ x: px + (Math.random() - .5) * 180 * k, y: py, vx: (Math.random() - .5) * .4, vy: -.6 - Math.random() * .6, v: 1, s: 10 + Math.random() * 14, humo: true }); if (!vivo) { vivo = true; requestAnimationFrame(cuadro); } }
+  function cuadro() {
+    cx.clearRect(0, 0, cv.width, cv.height);
+    parts = parts.filter((q) => q.v > 0);
+    for (const q of parts) {
+      q.x += q.vx; q.y += q.vy;
+      if (q.humo) { q.v -= .008; q.s += .25; if (q.v <= 0) continue; cx.globalAlpha = q.v * .11; cx.fillStyle = "#fff"; cx.beginPath(); cx.arc(q.x, q.y, q.s, 0, 7); cx.fill(); continue; }
+      q.vy += .22; q.v -= .018; if (q.v <= 0) continue; cx.globalAlpha = q.v; cx.fillStyle = q.c; cx.fillRect(q.x, q.y, q.s, q.s);
+    }
+    cx.globalAlpha = 1;
+    if (parts.length) requestAnimationFrame(cuadro); else vivo = false;
+  }
+  // Tocar la plancha también hace saltar chispas
+  $("escenario").addEventListener("pointerdown", (e) => { if (quieto) return; chispas(0, 296, 26, 1.2); });
+
+  let pAnt = 0;
+  function pintar(p) {
+    // 1. La bola cae sobre la plancha
+    const caer = rebote(tramo(p, 0, .1));
+    // 2. La espátula baja y la aplasta
+    let bajo;
+    if (p < .12) bajo = -320; else if (p < .2) bajo = lerp(-320, 214, salida(tramo(p, .12, .2))); else if (p < .26) bajo = lerp(214, 270, tramo(p, .2, .26)); else if (p < .29) bajo = 270; else bajo = lerp(270, -320, salida(tramo(p, .29, .38)));
+    tf(gPress, 0, bajo);
+    const aplasta = tramo(p, .2, .26);
+    if (p < .26) tf(gBola, 0, lerp(-330, 0, caer) + aplasta * 26, 1 + aplasta * 1.6, 1 - aplasta * .62);
+    else gBola.style.opacity = 0;
+    gBola.setAttribute("transform-origin", "0 300");
+    const pop = tramo(p, .26, .3);
+    tf(gCarne, 0, 0, p >= .26 ? .9 + pop * .1 : 1, 1, p >= .26 ? 1 : 0);
+    gCarne.setAttribute("transform-origin", "0 287");
+    // 3. Cheddar que cae y se derrite
+    tf(gQueso, 0, lerp(-340, 0, rebote(tramo(p, .38, .46))), 1, 1, p > .38 ? 1 : 0);
+    gQueso.style.setProperty("--derrite", tramo(p, .46, .54));
+    // 4. Bacon y cebolla
+    tf(gBacon, 0, lerp(-340, 0, rebote(tramo(p, .54, .62))), 1, 1, p > .54 ? 1 : 0);
+    tf(gCeb, 0, lerp(-340, 0, rebote(tramo(p, .62, .7))), 1, 1, p > .62 ? 1 : 0);
+    // 5. Se levanta, entra el pan de abajo y cae la tapa
+    const sube = salida(tramo(p, .72, .8));
+    gPila.setAttribute("transform", `translate(0 ${-32 * sube})`);
+    tf(gPanA, lerp(-460, 0, sube), 0, 1, 1, p > .72 ? 1 : 0);
+    tf(gPanT, 0, lerp(-380, 0, rebote(tramo(p, .82, .9))), 1, 1, p > .82 ? 1 : 0);
+    sello.classList.toggle("on", p > .91);
+    // Pasos del costado
+    const lim = [0, .12, .36, .54, .72, 1.01];
+    pasos.forEach((el, i) => el.classList.toggle("on", p >= lim[i] && p < lim[i + 1]));
+    $("barra").style.transform = `scaleX(${p})`;
+    // Chispas al aplastar y vapor mientras está en la plancha
+    if (!quieto) {
+      if (pAnt < .255 && p >= .255) chispas(0, 296, 70, 1.4);
+      if (pAnt < .095 && p >= .095) chispas(0, 298, 18, .7);
+      if (p > .26 && p < .72 && Math.abs(p - pAnt) > .002) { chispas(0, 296, 2, .6); if (Math.random() < .3) humo(0, 270); }
+    }
+    pAnt = p;
+  }
+  let pend2 = false;
+  function alBajar() {
+    pend2 = false;
+    const r = sec.getBoundingClientRect(), total = sec.offsetHeight - innerHeight;
+    pintar(quieto ? 1 : clamp(-r.top / total));
+  }
+  addEventListener("scroll", () => { if (!pend2) { pend2 = true; requestAnimationFrame(alBajar); } }, { passive: true });
+  addEventListener("resize", alBajar);
+  alBajar();
+  $("pedirOk").onclick = () => abrirFicha(CARTA.productos.find((x) => x.id === "oklahoma"));
+})();
+
+// ===== Inicio: brasas que suben, se apartan del dedo y explotan al tocar =====
+(function () {
+  if (quieto) return;
+  const hero = document.querySelector(".hero"), cv = $("brasas"), cx = cv.getContext("2d");
+  let W = 0, H = 0, ps = [], mx = -999, my = -999, activo = true;
+  const N = matchMedia("(max-width:700px)").matches ? 34 : 70;
+  function tam() { const d = Math.min(2, devicePixelRatio || 1); W = hero.offsetWidth; H = hero.offsetHeight; cv.width = W * d; cv.height = H * d; cx.setTransform(d, 0, 0, d, 0, 0); }
+  tam(); addEventListener("resize", tam);
+  const nueva = (x, y, v) => ({ x: x ?? Math.random() * W, y: y ?? H + Math.random() * H * .4, vx: v ? (Math.random() - .5) * v : (Math.random() - .5) * .3, vy: v ? -Math.random() * v : -.4 - Math.random() * .9, s: 2 + Math.random() * 3.5, v: 1, r: Math.random() * 6, c: Math.random() < .6 ? "#D8261C" : "#1B110B" });
+  for (let i = 0; i < N; i++) { const b = nueva(); b.y = Math.random() * H; ps.push(b); }
+  hero.addEventListener("pointermove", (e) => { const r = hero.getBoundingClientRect(); mx = e.clientX - r.left; my = e.clientY - r.top; });
+  hero.addEventListener("pointerleave", () => { mx = my = -999; });
+  hero.addEventListener("pointerdown", (e) => {
+    if (e.target.closest("a,button")) return;
+    const r = hero.getBoundingClientRect();
+    for (let i = 0; i < 30; i++) ps.push(nueva(e.clientX - r.left, e.clientY - r.top, 9));
+  });
+  new IntersectionObserver((es) => { activo = es[0].isIntersecting; if (activo) requestAnimationFrame(cuadro); }).observe(hero);
+  function cuadro() {
+    if (!activo) return;
+    cx.clearRect(0, 0, W, H);
+    ps = ps.filter((b) => b.v > 0 && b.y > -20);
+    while (ps.length < N) ps.push(nueva());
+    for (const b of ps) {
+      const dx = b.x - mx, dy = b.y - my, d2 = dx * dx + dy * dy;
+      if (d2 < 120 * 120) { const f = (1 - Math.sqrt(d2) / 120) * 1.6; b.vx += (dx / (Math.sqrt(d2) + .1)) * f; b.vy += (dy / (Math.sqrt(d2) + .1)) * f; }
+      b.vx *= .96; b.vy = b.vy * .96 - .03; b.x += b.vx + Math.sin((b.y + b.r * 40) / 60) * .3; b.y += b.vy; b.r += .02;
+      if (b.y < H * .25) b.v -= .012;
+      cx.globalAlpha = Math.max(0, Math.min(1, b.v)) * .85; cx.fillStyle = b.c;
+      cx.save(); cx.translate(b.x, b.y); cx.rotate(b.r); cx.fillRect(-b.s / 2, -b.s / 2, b.s, b.s); cx.restore();
+    }
+    cx.globalAlpha = 1;
+    requestAnimationFrame(cuadro);
+  }
+  requestAnimationFrame(cuadro);
+  // Las letras rebotan cuando las tocás o pasás por arriba
+  document.querySelectorAll(".word span").forEach((l) => {
+    const boing = () => { l.classList.remove("boing"); void l.offsetWidth; l.classList.add("boing"); };
+    l.addEventListener("pointerenter", boing); l.addEventListener("pointerdown", boing);
+  });
+  // La foto se inclina siguiendo el mouse
+  const foto = document.querySelector(".hb");
+  if (matchMedia("(hover:hover)").matches) hero.addEventListener("pointermove", (e) => {
+    const x = e.clientX / innerWidth - .5, y = e.clientY / innerHeight - .5;
+    foto.style.transform = `perspective(900px) rotateY(${x * 10}deg) rotateX(${-y * 8}deg)`;
+  });
+})();
+
 
 </script>
 </body>
