@@ -5,7 +5,6 @@ import { z } from "zod";
 import { redis } from "./redis.js";
 import { systemPrompt } from "./prompt.js";
 import { LOCAL, abierto, calcular, getMenu } from "./menu.js";
-import { sincronizarStock } from "./stock.js";
 import { detectarZona } from "./geo.js";
 import { nextId, saveOrder, activeOrder, getOrder, claimOperation, jornada, ESTADOS, conCandado, guardarComprobante } from "./orders.js";
 
@@ -65,7 +64,6 @@ export async function verificarComprobante(order, imageBase64, mediaType) {
 export const botApagado = async () => (await redis.get("flama:bot_off")) === "1";
 
 export async function reply({ chat, text, image, mediaType, name }) {
-  let aprobado = false;
   const history = await getHistory(chat);
   const isOpen = process.env.RESPETAR_HORARIO === "1" ? abierto() : true; // demo: siempre abierto
   const VIEJO = 3 * 3600e3;
@@ -80,32 +78,18 @@ export async function reply({ chat, text, image, mediaType, name }) {
   const detalle = (o) => `Pedido #${o.id}: ${o.lineas.map((l) => l.texto).join(", ")}. ${o.entrega === "envio" ? "Delivery" : "Retiro en el local"}. Total ${money(o.total)}.`;
   let nota = "";
 
-  // Si manda una imagen y hay un pedido esperando pago → verificar comprobante
   if (image && order && order.estado === "pago_pendiente") {
-    const v = await verificarComprobante(order, image, mediaType);
-    // La imagen se guarda aparte: el panel la baja solo cuando alguien la abre
-    const conImg = image.length < 900000;
-    if (conImg) await guardarComprobante(order.id, `data:${mediaType || "image/jpeg"};base64,${image}`);
     await conCandado(order.id, async () => {
       const actual = await getOrder(order.id);
-      if (actual && actual.estado !== "pago_pendiente") { order = actual; v.ok = false; v.yaCambio = true; return; } // el local ya lo movió a mano
-      order = actual || order;
-      order.comprobante = { datos: v.datos, motivos: v.motivos, imagen: conImg };
-    if (v.ok) {
-      aprobado = true;
-      order.estado = isOpen ? "en_preparacion" : "programado";
-      order.pagoVerificadoPor = "bot";
-      nota = isOpen
-        ? `[SISTEMA: comprobante APROBADO por el bot. ${detalle(order)} Pasó a cocina. Confirmalo al cliente nombrando EXACTAMENTE estos productos (no otros de mensajes anteriores) y la demora (${order.entrega === "envio" ? LOCAL.demoras.envio : LOCAL.demoras.retiro}).]`
-        : `[SISTEMA: comprobante APROBADO. ${detalle(order)} El local está cerrado: queda confirmado para cuando abra (${LOCAL.horarioTexto}). Avisale al cliente nombrando exactamente estos productos.]`;
-    } else {
-      order.estado = "pago_a_verificar";
-      nota = `[SISTEMA: ${detalle(order)} El comprobante quedó para revisión manual del local (${v.motivos.join("; ")}). Decile al cliente, amablemente, que el local lo revisa y le confirma en unos minutos. Si el problema es claro (por ejemplo el monto), explicáselo.]`;
-    }
-      await sincronizarStock(order);
-      await saveOrder(order);
+      if (!actual || actual.estado !== "pago_pendiente") return;
+      const conImg = image.length < 900000;
+      if (conImg) await guardarComprobante(actual.id, `data:${mediaType || "image/jpeg"};base64,${image}`);
+      actual.estado = "pago_a_verificar";
+      actual.comprobante = { motivos: ["Verificar la acreditación en la cuenta"], imagen: conImg };
+      await saveOrder(actual);
+      order = actual;
+      nota = "[SISTEMA: se recibió la captura. El local verifica la acreditación antes de confirmar el pedido.]";
     });
-    if (v.yaCambio) nota = `[SISTEMA: ${detalle(order)} El local ya actualizó este pedido (${ESTADOS[order.estado]}). Agradecele el comprobante.]`;
   } else if (image) {
     nota = "[SISTEMA: el cliente mandó una imagen, pero no hay un pedido esperando pago.]";
   }
@@ -197,7 +181,6 @@ export async function reply({ chat, text, image, mediaType, name }) {
 
   let answer = result.text.trim() || "Perdón, no te entendí. ¿Me lo repetís?";
   // Pago aprobado: va el link de seguimiento en este mismo mensaje (así no hacen falta más avisos)
-  if (aprobado && order?.seg) answer += `\n\n📍 Seguí tu pedido en vivo acá: ${URL_PUBLICA}/pedido/${order.seg}`;
   await saveHistory(chat, [...messages, { role: "assistant", content: answer }]);
   return answer;
 }

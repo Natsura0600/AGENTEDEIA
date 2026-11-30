@@ -447,6 +447,16 @@ body.lock{overflow:hidden}
 @media(prefers-reduced-motion:no-preference){#drawer .send,#drawer .q button{transition:transform .14s ease,filter .14s ease}#drawer .send:active,#drawer .q button:active{transform:scale(.97);filter:brightness(.92)}}
 .panel[data-stage="2"] #sendwa{background:var(--y);color:var(--k)}.panel[data-stage="2"] #sendtry{order:1;background:transparent;color:var(--w);text-transform:none;text-decoration:underline}.panel[data-stage="2"] .pfoot{display:flex;flex-direction:column}.panel[data-stage="2"] .cartBack{order:2}.panel[data-stage="2"] .hint{display:none}
 @media(max-width:700px){.drawer .bd{display:block}.drawer .panel{top:auto;height:auto;max-height:94vh;max-height:94dvh;border-radius:20px 20px 0 0;overflow:hidden}.panel .phead{position:static}.panel .pfoot{padding:8px 16px max(8px,env(safe-area-inset-bottom))}.panel .pbody{flex:1 1 auto}.panel .send:first-of-type{margin-top:6px}}
+#nav{background:#f3eee2;color:#171713}#nav .brand,#nav .links .l{color:#171713}.hero{background:#f3eee2;color:#191914}.hero .pattern,.hero .stk,.hero .cue{display:none}.hero .hero-l .mono{color:#984323!important}.hero .hero-l h1{letter-spacing:-.045em}.hero .hero-l p,.hero-meta b{color:#28251f}.hero .btn.ghost{border-color:#191914;color:#191914}.hero-r .ph{transform:none}.hero .hero-l h1 span:nth-child(2){color:#aa381b}
+#nav:before{display:none}#nav{border-bottom:1px solid #29271f}.hero h1{font-size:clamp(64px,9.6vw,160px);line-height:.96}.hero-r{border:0;box-shadow:none;margin:74px 0 0}.hero .btn{border-radius:40px;clip-path:none}.hero .btn.ghost{border:1px solid #363228}.hero-meta{color:#564d40}
+.studio-strip{display:flex;overflow:hidden;background:var(--y);color:var(--k);padding:8px 0;font:24px Anton;text-transform:uppercase;white-space:pre}.studio-strip span{flex:none;animation:studio-run 19s linear infinite}@keyframes studio-run{to{transform:translateX(-100%)}}
+@media(max-width:760px){.hero-r{margin:0}.hero h1 span{display:inline-block;margin-right:.12em}.hero h1{font-size:clamp(54px,12vw,90px)}}
+@media(prefers-reduced-motion:reduce){.studio-strip span{animation:none}}
+ .motion-gallery{padding-top:64px;padding-bottom:36px}.motion-top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:18px}.motion-top h2{font-size:clamp(30px,6vw,84px);line-height:1}.motion-top>div{display:flex;gap:6px}.motion-top button{width:44px;height:44px;border-radius:50%;border:1px solid var(--y);color:var(--y);background:transparent;font-size:23px}.motion-top button:hover{background:var(--y);color:var(--k)}
+.motion-track{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-inline:contain;padding-bottom:10px;scrollbar-color:var(--y) var(--k3)}
+.motion-track figure{position:relative;margin:0;flex:0 0 73%;height:clamp(250px,52vw,570px);scroll-snap-align:start;overflow:hidden}.motion-track figure:last-child{scroll-snap-align:end}.motion-track img{width:100%;height:100%;object-fit:cover;transition:transform .7s cubic-bezier(.2,.7,.2,1)}.motion-track figure:hover img{transform:scale(1.045)}.motion-track figcaption{position:absolute;left:18px;bottom:18px;background:var(--y);color:var(--k);padding:8px 14px;font-weight:800}
+@media(prefers-reduced-motion:no-preference){.hero-r .ph{animation:hero-curtain 1.25s cubic-bezier(.2,.72,.15,1) both}.hero .hero-l h1 span i{animation-duration:1.1s}.hero .hero-meta{animation-delay:1s}@keyframes hero-curtain{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}}
+@media(max-width:700px){.motion-track figure{flex-basis:85%}.motion-gallery{padding-top:42px}}
 </style>
 </head>
 <body>
@@ -459,7 +469,7 @@ body.lock{overflow:hidden}
 <div class="patwrap" aria-hidden="true"><div class="pattern" id="pattern"></div></div>
 <div class="hero-l">
 <span class="mono" style="color:var(--y);margin-bottom:22px;animation:fade 1s both">Luján · Buenos Aires · Desde 2017</span>
-<h1 class="display"><span><i>Birra <b class="mk" style="font-weight:inherit">&amp; burgers</b></i></span><span><i>sin vueltas.</i></span></h1>
+<h1 class="display"><span><i>Smash</i></span><span><i>Burgers.</i></span></h1>
 <p>Smash, cheddar que chorrea y papas que vienen con todo. Armá tu pedido en dos minutos y te lo confirmamos al toque.</p>
 <div class="row"><a class="btn" href="#menu">Armar mi pedido <span class="ar">→</span></a><a class="btn ghost" href="#local">Conocé el local <span class="ar">→</span></a></div>
 <div class="hero-meta mono"><div>Dirección<b>Mitre 670</b></div><div>Instagram<b>@flama_birra_burgers</b></div><div>Pedidos<b>Retiro o delivery</b></div></div>
@@ -475,6 +485,14 @@ body.lock{overflow:hidden}
 </header>
 
 
+<div class="studio-strip" aria-hidden="true"><span>Smash burgers ✳ Mitre 670 ✳ Luján ✳ </span><span>Smash burgers ✳ Mitre 670 ✳ Luján ✳ </span><span>Smash burgers ✳ Mitre 670 ✳ Luján ✳ </span><span>Smash burgers ✳ Mitre 670 ✳ Luján ✳ </span><span>Smash burgers ✳ Mitre 670 ✳ Luján ✳ </span><span>Smash burgers ✳ Mitre 670 ✳ Luján ✳ </span></div>
+<section class="motion-gallery wrap" aria-label="Galería FLAMA">
+<div class="motion-top"><h2 class="display">Así se vive FLAMA.</h2><div><button type="button" id="photo-prev" aria-label="Foto anterior">←</button><button type="button" id="photo-next" aria-label="Foto siguiente">→</button></div></div>
+<div class="motion-track" id="photo-track" tabindex="0">
+<figure><img src="/img/burger.webp" alt="Hamburguesa con cheddar" loading="lazy"><figcaption>Smash burgers</figcaption></figure>
+<figure><img src="/img/papas.webp" alt="Papas con cheddar y verdeo" loading="lazy"><figcaption>Papas cargadas</figcaption></figure>
+<figure><img src="/img/local.webp" alt="Interior del local de FLAMA" loading="lazy"><figcaption>Mitre 670, Luján</figcaption></figure>
+</div></section>
 <section class="sec" id="menu">
 <div class="wrap">
 <div class="head reveal"><div><span class="mono">01 — La carta</span><h2 class="display">Menú</h2></div><p>Elegí, sumale lo que quieras y mandá el pedido en dos minutos.</p></div>
@@ -904,5 +922,13 @@ fetch("/api/menu").then((r) => r.json()).then((m) => {
   document.querySelectorAll("#list .reveal").forEach((e) => e.classList.add("in")); updateCart();
 }).catch(() => {});
 </script>
-</body>
+<script>
+{
+ const track=document.getElementById("photo-track");
+ const move=direction=>track.scrollBy({left:direction*(track.firstElementChild.offsetWidth+16),behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});
+ document.getElementById("photo-prev").onclick=()=>move(-1);
+ document.getElementById("photo-next").onclick=()=>move(1);
+ track.addEventListener("keydown",e=>{if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();move(e.key==="ArrowLeft"?-1:1)}});
+}
+</script></body>
 </html>
