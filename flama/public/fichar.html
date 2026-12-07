@@ -104,7 +104,7 @@ function pedirClave(titulo) {
     f.onsubmit = async (e) => {
       e.preventDefault(); msg.textContent = ""; const b = f.querySelector("button"); b.disabled = true;
       try {
-        const r = await _fetch("/api/sesion", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ usuario: u.value.trim(), clave: k.value }) });
+        const r = await fetch("/api/sesion", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ usuario: u.value.trim(), clave: k.value }) });
         const d = await r.json().catch(() => ({}));
         if (r.ok) { o.remove(); resolve((window.YO = d)); } else { msg.textContent = d.error || "No se pudo entrar"; k.select(); }
       } catch { msg.textContent = "Sin conexión, probá de nuevo"; } finally { b.disabled = false; }
