@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://flama-preview.vercel.app/sitemap.xml

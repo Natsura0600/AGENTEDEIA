@@ -5,7 +5,7 @@ import { sendToClient, STATUS_MSG, PAGO_CONFIRMADO } from "../lib/notify.js";
 import { sincronizarStock, bajos } from "../lib/stock.js";
 import { getMenu, calcular } from "../lib/menu.js";
 import { redis } from "../lib/redis.js";
-import { autorizar, ipDe, BLOQUEO } from "../lib/auth.js";
+import { autorizar, ipDe, BLOQUEO, claveSesion } from "../lib/auth.js";
 
 const parse = (v) => { try { return JSON.parse(v); } catch { return null; } };
 
@@ -13,8 +13,10 @@ export default async function handler(req, res) {
   const body = (req.method === "POST" && req.body && typeof req.body === "object") ? req.body : {};
 
   if (req.method === "GET") {
-    const [v, off, bl, stock] = await redis.mget("flama:ver", "flama:bot_off", BLOQUEO(ipDe(req)), "flama:stock");
-    const quien = await autorizar(req, res, "local", { bloqueo: bl });
+    // Sesión, versión, bot, bloqueo y stock en 1 solo comando
+    const ks = claveSesion(req) || "flama:ses:-";
+    const [v, off, bl, stock, ses] = await redis.mget("flama:ver", "flama:bot_off", BLOQUEO(ipDe(req)), "flama:stock", ks);
+    const quien = await autorizar(req, res, "local", { bloqueo: bl, sesion: ses });
     if (!quien) return;
     // Imagen de un comprobante (se pide solo al abrirla)
     if (req.query.comp) return res.json({ img: await leerComprobanteImg(String(req.query.comp).replace(/\D/g, "").slice(0, 12)) });
@@ -26,7 +28,7 @@ export default async function handler(req, res) {
     // Incremental solo si el panel ya tenía la jornada y la versión no volvió atrás (después de un borrado)
     const incremental = cv && cj === j && desde > 0 && Number(cv) <= Number(ver) && !req.query.full;
     const orders = incremental ? await cambiosDesde(j, desde) : await listOrders(j);
-    return res.json({ ver, botOn, stockBajo, jornada: j, desde: ahora, full: !incremental, rol: quien, ...(incremental ? {} : { estados: ESTADOS }), orders });
+    return res.json({ ver, botOn, stockBajo, jornada: j, desde: ahora, full: !incremental, rol: quien, yo: req.usuario.nombre, ...(incremental ? {} : { estados: ESTADOS }), orders });
   }
   if (req.method !== "POST") return res.status(405).end();
   const quien = await autorizar(req, res, "local");
@@ -46,7 +48,7 @@ export default async function handler(req, res) {
     const o = {
       id: await nextId(), chat: "local:mostrador", canal: "mostrador", createdAt: Date.now(), jornada: jornada(),
       nombre: String(nombre || "").trim().slice(0, 40) || "Mostrador", entrega: "local", lineas: calc.lineas, envio: 0, total: calc.total, items: calc.items,
-      pago: ["efectivo", "transferencia", "tarjeta"].includes(pago) ? pago : "efectivo", estado: "en_preparacion", pagoVerificadoPor: "local",
+      pago: ["efectivo", "transferencia", "tarjeta"].includes(pago) ? pago : "efectivo", estado: "en_preparacion", pagoVerificadoPor: "local", por: req.usuario.nombre,
     };
     await sincronizarStock(o);
     await saveOrder(o);
@@ -63,6 +65,8 @@ export default async function handler(req, res) {
       if (antes === estado) return { o, igual: true };
       const pagoManual = ["pago_pendiente", "pago_a_verificar"].includes(antes) && ["en_preparacion", "programado"].includes(estado);
       o.estado = estado;
+      o.por = req.usuario.nombre; // quién hizo el último cambio
+      if (pagoManual) o.pagoConfirmadoPor = req.usuario.nombre;
       if (["pago_pendiente", "pago_a_verificar"].includes(antes) && ["en_preparacion", "programado"].includes(estado) && !o.pagoVerificadoPor) o.pagoVerificadoPor = "local";
       if (antes === "pago_a_verificar" && estado === "en_preparacion") o.pagoVerificadoPor = "local";
       // La caja cuenta el pedido cuando se entrega; si después se cancela, se descuenta

@@ -1,3 +1,4 @@
+import { cifrar, descifrar, huella } from "./cifrado.js";
 import { URL_PUBLICA } from "./notify.js";
 import { randomBytes } from "node:crypto";
 import { generateText, tool, stepCountIs } from "ai";
@@ -14,10 +15,10 @@ const fast = { openai: { reasoningEffort: "minimal" } };
 const money = (n) => "$" + Number(n).toLocaleString("es-AR");
 
 async function getHistory(chat) {
-  try { return JSON.parse((await redis.get(`flama:hist:${chat}`)) || "[]"); } catch { return []; }
+  try { return JSON.parse(descifrar((await redis.get(`flama:hist:${huella(chat)}`)) || (await redis.get(`flama:hist:${chat}`))) || "[]"); } catch { return []; }
 }
 async function saveHistory(chat, msgs) {
-  await redis.set(`flama:hist:${chat}`, JSON.stringify(msgs.slice(-24)), { ex: 60 * 60 * 24 * 3 });
+  await redis.set(`flama:hist:${huella(chat)}`, cifrar(JSON.stringify(msgs.slice(-24))), { ex: 60 * 60 * 24 * 3 });
 }
 
 // ---------- Verificación del comprobante con IA ----------

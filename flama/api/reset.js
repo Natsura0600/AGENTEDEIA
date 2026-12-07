@@ -74,7 +74,7 @@ async function quitarFoto(id) {
 }
 
 export default async function handler(req, res) {
-  // Solo POST con la clave del dueño en el encabezado: un link o una vista previa nunca puede borrar nada
+  // Solo POST y con sesión de dueño: un link o una vista previa nunca puede borrar nada
   if (req.method !== "POST") return res.status(405).json({ error: "Usá POST" });
   if (!(await autorizar(req, res, "dueno"))) return;
   req.query = { ...(req.body || {}) };
@@ -93,6 +93,8 @@ export default async function handler(req, res) {
     return res.json({ ok: true, direccionesOlvidadas: geo.length });
   }
 
-  for (let i = 0; i < claves.length; i += 100) await redis.del(...claves.slice(i, i + 100));
-  res.json({ ok: true, borradas: claves.length });
+  // Los usuarios y las sesiones no se borran: si no, nadie podría volver a entrar
+  const todo = claves.filter((k) => k !== "flama:usuarios" && !k.startsWith("flama:ses:"));
+  for (let i = 0; i < todo.length; i += 100) await redis.del(...todo.slice(i, i + 100));
+  res.json({ ok: true, borradas: todo.length });
 }

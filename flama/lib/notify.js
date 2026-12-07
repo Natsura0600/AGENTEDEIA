@@ -1,11 +1,12 @@
 // Envía mensajes al cliente por el canal que corresponda: WhatsApp (API oficial) o el chat de prueba web
 import { redis } from "./redis.js";
+import { cifrar, descifrar } from "./cifrado.js";
 
 export async function sendToClient(chat, text) {
   if (chat.startsWith("web:")) {
     // Lista de Redis: agregar es 1 comando y no se pisa si llegan dos avisos juntos
     const k = `flama:ob:${chat}`;
-    if ((await redis.rpush(k, JSON.stringify({ text, at: Date.now() }))) === 1) await redis.expire(k, 86400);
+    if ((await redis.rpush(k, cifrar(JSON.stringify({ text, at: Date.now() })))) === 1) await redis.expire(k, 86400);
     return;
   }
   if (!process.env.WHATSAPP_TOKEN) return console.warn("WhatsApp no configurado");
@@ -22,7 +23,7 @@ export async function takeOutbox(chat) {
   const k = `flama:ob:${chat}`;
   const q = await redis.lrange(k, 0, 49);
   if (q.length) await redis.del(k);
-  return q.map((x) => { try { return JSON.parse(x); } catch { return null; } }).filter(Boolean);
+  return q.map((x) => { try { return JSON.parse(descifrar(x)); } catch { return null; } }).filter(Boolean);
 }
 
 export const URL_PUBLICA = (process.env.PUBLIC_URL || "https://flama-demo.vercel.app").replace(/\/$/, "");

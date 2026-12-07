@@ -1,6 +1,7 @@
 // Pedidos guardados en Redis (Upstash) con prefijo flama:
 import { redis } from "./redis.js";
 import { sumarJSON } from "./atomico.js";
+import { cifrar, descifrar, huella } from "./cifrado.js";
 
 const K = (s) => `flama:${s}`;
 export const ESTADOS = {
@@ -40,12 +41,12 @@ export async function saveOrder(o) {
   if (o.hist.at(-1)?.e !== o.estado) o.hist.push({ e: o.estado, t: o.updatedAt });
   const nuevo = !o._saved; delete o._saved;
   o.jornada = o.jornada || jornada(o.createdAt);
-  await redis.set(K(`order:${o.id}`), JSON.stringify(o), { ex: DIA });
+  await redis.set(K(`order:${o.id}`), cifrar(JSON.stringify(o)), { ex: DIA });
   if (nuevo) {
     const n = await redis.lpush(K(`ped:${o.jornada}`), o.id);
     if (n === 1) await Promise.all([redis.expire(K(`ped:${o.jornada}`), DIA), redis.zadd(K(`chg:${o.jornada}`), { score: o.updatedAt, member: o.id }).then(() => redis.expire(K(`chg:${o.jornada}`), DIA))]);
     else await redis.zadd(K(`chg:${o.jornada}`), { score: o.updatedAt, member: o.id });
-    if (!String(o.chat || "").startsWith("local:")) await redis.set(K(`active:${o.chat}`), o.id, { ex: 60 * 60 * 24 * 2 });
+    if (!String(o.chat || "").startsWith("local:")) await redis.set(K(`active:${huella(o.chat)}`), o.id, { ex: 60 * 60 * 24 * 2 });
   } else await redis.zadd(K(`chg:${o.jornada}`), { score: o.updatedAt, member: o.id });
   if (o.seg) await redis.set(K(`seg:${o.seg}`), JSON.stringify(publico(o)), { ex: DIA });
   await redis.incr(K("ver"));
@@ -53,16 +54,17 @@ export async function saveOrder(o) {
   return o;
 }
 const parse = (v) => { try { return JSON.parse(v); } catch { return null; } };
+const abrir = (v) => parse(descifrar(v));
 export async function getOrder(id) {
-  const o = parse(await redis.get(K(`order:${id}`))); if (o) o._saved = true; return o;
+  const o = abrir(await redis.get(K(`order:${id}`))); if (o) o._saved = true; return o;
 }
 export async function activeOrder(chat) {
-  const id = await redis.get(K(`active:${chat}`));
+  const id = (await redis.get(K(`active:${huella(chat)}`))) || (await redis.get(K(`active:${chat}`))); // la 2da: pedidos de antes del cifrado
   return id ? getOrder(id) : null;
 }
 async function traer(ids) {
   if (!ids.length) return [];
-  return (await redis.mget(...ids.map((id) => K(`order:${id}`)))).map(parse).filter(Boolean);
+  return (await redis.mget(...ids.map((id) => K(`order:${id}`)))).map(abrir).filter(Boolean);
 }
 export async function listOrders(j = jornada()) {
   return traer(await redis.lrange(K(`ped:${j}`), 0, 499));
@@ -137,5 +139,5 @@ export async function guardarAvisos(a) {
 }
 
 // Imagen del comprobante: aparte del pedido para que el panel no la baje en cada actualización
-export const guardarComprobante = (id, dataUrl) => redis.set(K(`comp:${id}`), dataUrl, { ex: 60 * 60 * 24 * 3 });
-export const leerComprobanteImg = (id) => redis.get(K(`comp:${id}`));
+export const guardarComprobante = (id, dataUrl) => redis.set(K(`comp:${id}`), cifrar(dataUrl), { ex: 60 * 60 * 24 * 3 });
+export const leerComprobanteImg = async (id) => descifrar(await redis.get(K(`comp:${id}`)));

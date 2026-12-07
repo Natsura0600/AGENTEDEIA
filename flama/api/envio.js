@@ -3,7 +3,7 @@
 import { redis } from "../lib/redis.js";
 import { getMenu } from "../lib/menu.js";
 import { detectarZona, origenLocal, linkMapa } from "../lib/geo.js";
-import { rol, claveDe, autorizar, limite, ipDe } from "../lib/auth.js";
+import { sesionDe, autorizar, limite, ipDe } from "../lib/auth.js";
 
 export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
@@ -20,7 +20,7 @@ export default async function handler(req, res) {
   if (!(await limite(`envio:${ipDe(req)}`, 30, 60))) return res.status(429).json({ error: "Muchas consultas, probá en un minuto" });
   try {
     // ?debug=1 con la clave del dueño: muestra qué encontró cada buscador
-    if (req.query.debug && rol(claveDe(req)) === "dueno") { const diag = {}; const r = await detectarZona(dir, c, diag); return res.json({ ...r, diag }); }
+    if (req.query.debug && (await sesionDe(req))?.rol === "dueno") { const diag = {}; const r = await detectarZona(dir, c, diag); return res.json({ ...r, diag }); }
     const r = await detectarZona(dir, c);
     res.setHeader("Cache-Control", "public, s-maxage=60");
     res.json(r);

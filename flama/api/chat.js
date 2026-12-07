@@ -1,6 +1,7 @@
 // Chat de la web (simula WhatsApp para la demo)
 // POST {session, text?, image? (base64), mediaType?} → {reply}
 // GET  ?session=... → mensajes nuevos del local (cambios de estado)
+import { esBot } from "../lib/bots.js";
 import { reply, botApagado } from "../lib/agent.js";
 import { takeOutbox } from "../lib/notify.js";
 import { ipDe, limite } from "../lib/auth.js";
@@ -26,6 +27,7 @@ export default async function handler(req, res) {
   if (!text && !image) return res.status(400).json({ error: "Mensaje vacío" });
   if (image && (typeof image !== "string" || image.length > 3_500_000 || !TIPOS.test(String(mediaType || "image/jpeg")))) return res.status(400).json({ reply: "La imagen es muy pesada o no es una foto. Mandá una captura del comprobante." });
   // Tope de mensajes por conexión: frena a quien quiera gastar la IA a propósito
+  if (req.method === "POST" && (await esBot(req))) return res.status(403).json({ reply: "No pudimos verificar tu navegador. Recargá la página y probá de nuevo." });
   if (!(await limite(`chat:${ipDe(req)}`, 40, 600))) return res.status(429).json({ reply: "Recibimos muchos mensajes seguidos. Esperá unos minutos y seguimos 🙏" });
   if (await botApagado()) return res.json({ reply: "¡Gracias por escribir! En un ratito te responde alguien del local 🙌" });
   try {

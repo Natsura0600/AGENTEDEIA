@@ -179,7 +179,10 @@ main{max-width:1320px;padding-top:28px}
 .chart{background:repeating-linear-gradient(to top,transparent 0,transparent 43px,#ffffff13 44px,#ffffff13 45px)}
 .bar i,.toplist i{border-radius:4px 4px 0 0}
 @media(max-width:760px){.breakdown{grid-template-columns:1fr}.tabs button{padding-inline:10px}.kpi{padding:12px 10px}.kpi b{font-size:clamp(20px,5vw,29px)}}
+.tbl{width:100%;border-collapse:collapse}.card:has(>.tbl){overflow-x:auto}.tbl th,.tbl td{padding:9px 8px;border-bottom:1px solid #2c2824;text-align:left;font-size:14px}.tbl th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#9b948a}
+#unuevo label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:800;color:#9b948a}#unuevo input,#unuevo select{background:#0c0b0a;color:#f4efe6;border:1.5px solid #2c2824;padding:10px;font:inherit;font-size:16px}
 </style>
+<script src="/js/botid.js" defer></script>
 </head>
 <body>
 <header>
@@ -206,28 +209,36 @@ main{max-width:1320px;padding-top:28px}
 
 <script>
 let KEY = "";
-// ---- Ingreso con clave (se guarda en este dispositivo, así el link queda limpio) ----
-function sesion(store, probar, titulo) {
-  // El link de acceso trae la clave después de "#" (nunca llega al servidor) o, en links viejos, en ?key=
-  const qs = new URLSearchParams(location.search), hs = new URLSearchParams(location.hash.slice(1));
-  let k = hs.get("key") || qs.get("key");
-  if (k) { try { localStorage.setItem(store, k); } catch {} qs.delete("key"); history.replaceState(null, "", location.pathname + (qs.toString() ? "?" + qs : "")); }
-  else { try { k = localStorage.getItem(store); } catch {} }
-  return (async () => (k && (await probar(k).catch(() => false))) ? k : pedirClave(store, probar, titulo))();
+// ---- Ingreso con usuario y contraseña. La sesión queda en una cookie segura que ningún script puede leer ----
+// Si una consulta responde "sin sesión" (se venció o el dueño dio de baja al usuario), vuelve a pedir el ingreso.
+const _fetch = window.fetch.bind(window);
+window.fetch = async (...a) => {
+  const r = await _fetch(...a);
+  if (r.status === 401 && /^\/api\/(?!sesion)/.test(String(a[0])) && window.YO) location.reload();
+  return r;
+};
+async function sesion(store, _probar, titulo) {
+  try { localStorage.removeItem(store); } catch {} // borra la clave vieja que guardaba la versión anterior
+  if (/key=/.test(location.hash + location.search)) history.replaceState(null, "", location.pathname);
+  try { const r = await _fetch("/api/sesion"); if (r.ok) return (window.YO = await r.json()); } catch {}
+  return pedirClave(titulo);
 }
-function pedirClave(store, probar, titulo) {
+function pedirClave(titulo) {
   return new Promise((resolve) => {
     const o = document.createElement("div"); o.className = "login";
-    o.innerHTML = `<form><img src="/img/logo-round.webp" alt=""><b>FLAMA</b><span>${titulo}</span><label for="lk">Clave</label><input id="lk" type="password" autocomplete="current-password" required><button type="submit">Entrar</button><p role="alert"></p></form>`;
-    document.body.append(o); const f = o.querySelector("form"), inp = o.querySelector("input"), msg = o.querySelector("p"); inp.focus();
+    o.innerHTML = `<form><img src="/img/logo-round.webp" alt=""><b>FLAMA</b><span>${titulo}</span><label for="lu">Usuario</label><input id="lu" autocomplete="username" autocapitalize="none" spellcheck="false" required><label for="lk">Contraseña</label><input id="lk" type="password" autocomplete="current-password" required><button type="submit">Entrar</button><p role="alert"></p></form>`;
+    document.body.append(o); const f = o.querySelector("form"), u = o.querySelector("#lu"), k = o.querySelector("#lk"), msg = o.querySelector("p"); u.focus();
     f.onsubmit = async (e) => {
-      e.preventDefault(); const v = inp.value.trim(); msg.textContent = "";
-      if (await probar(v).catch(() => false)) { try { localStorage.setItem(store, v); } catch {} o.remove(); resolve(v); }
-      else { msg.textContent = "Clave incorrecta"; inp.select(); }
+      e.preventDefault(); msg.textContent = ""; const b = f.querySelector("button"); b.disabled = true;
+      try {
+        const r = await _fetch("/api/sesion", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ usuario: u.value.trim(), clave: k.value }) });
+        const d = await r.json().catch(() => ({}));
+        if (r.ok) { o.remove(); resolve((window.YO = d)); } else { msg.textContent = d.error || "No se pudo entrar"; k.select(); }
+      } catch { msg.textContent = "Sin conexión, probá de nuevo"; } finally { b.disabled = false; }
     };
   });
 }
-function salir(store) { try { localStorage.removeItem(store); } catch {} location.reload(); }
+async function salir() { try { await _fetch("/api/sesion", { method: "DELETE" }); } catch {} location.reload(); }
 
 const $ = (id) => document.getElementById(id);
 const money = (n) => "$" + Math.round(Number(n || 0)).toLocaleString("es-AR");
@@ -243,18 +254,18 @@ let estado = { mes: mesActual() }, claveEmp = "";
 document.addEventListener("click", async (e) => {
   const b = e.target.closest("[data-xls]"); if (!b) return;
   try {
-    const r = await fetch("/api/export?" + b.dataset.xls, { headers: { "x-flama-key": KEY } }); if (!r.ok) throw new Error();
+    const r = await fetch("/api/export?" + b.dataset.xls, { headers: {} }); if (!r.ok) throw new Error();
     const nombre = (r.headers.get("Content-Disposition") || "").match(/filename="([^"]+)"/)?.[1] || "flama.csv";
     const a = document.createElement("a"); a.href = URL.createObjectURL(await r.blob()); a.download = nombre; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
   } catch { toast("No se pudo descargar", 1); }
 });
 function toast(msg, err) { const t = document.createElement("div"); t.className = "toast" + (err ? " err" : ""); t.textContent = msg; document.body.append(t); setTimeout(() => t.remove(), 2600); }
 async function api(op, params = {}) {
-  const r = await fetch(`/api/dueno?op=${op}&` + new URLSearchParams(params), { headers: { "x-flama-key": KEY } });
+  const r = await fetch(`/api/dueno?op=${op}&` + new URLSearchParams(params), { headers: {} });
   const d = await r.json(); if (!r.ok) throw new Error(d.error || "Error"); return d;
 }
 async function post(body) {
-  const r = await fetch("/api/dueno", { method: "POST", headers: { "Content-Type": "application/json", "x-flama-key": KEY }, body: JSON.stringify(body) });
+  const r = await fetch("/api/dueno", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
   const d = await r.json(); if (!r.ok) throw new Error(d.error || "Error"); return d;
 }
 // Ventana simple para pedir datos
@@ -494,7 +505,7 @@ function pintarMenu() {
   all("[data-exdel]").forEach((b) => (b.onclick = () => { carta.extras.splice(b.dataset.exdel, 1); re(); }));
   $("nuevaZona").onclick = () => { carta.zonas.push({ id: rid("z"), nombre: "Nueva zona", precio: 0, hastaKm: 0 }); re(); };
   // Ubicación del local y probador de direcciones (usa lo que ya está guardado)
-  fetch("/api/envio?origen=1", { headers: { "x-flama-key": KEY } }).then((r) => r.json()).then((o) => {
+  fetch("/api/envio?origen=1", { headers: {} }).then((r) => r.json()).then((o) => {
     if (!o.lat) return;
     $("origenTxt").textContent = `${o.lat.toFixed(5)}, ${o.lng.toFixed(5)} · ${o.fuente === "dueño" ? "fijada por vos" : o.aprox ? "aproximada, conviene corregirla" : "calculada con Mitre 670"}`;
     $("origenMapa").href = o.mapa; $("origenMapa").hidden = false;
@@ -529,7 +540,6 @@ function pintarMenu() {
 // ---------- AJUSTES ----------
 async function verAjustes(d) {
   d = d || (await api("ajustes"));
-  claveEmp = d.claveEmpleados;
   const base = location.origin;
   $("t-ajustes").innerHTML = `
   <h2>Bot de pedidos</h2>
@@ -539,14 +549,24 @@ async function verAjustes(d) {
   <p class="help">Cada aviso por WhatsApp se paga (después de los 1.000 gratis del mes). Dejá prendidos solo los que sirven.</p>
   <div class="card avisos">${[["en_preparacion", "Pago confirmado / en preparación"], ["listo", "Listo para retirar"], ["en_camino", "Salió el delivery"], ["entregado", "Gracias al entregar"], ["cancelado", "Pedido cancelado"]].map(([k, t]) => `<label class="crow"><input type="checkbox" data-aviso="${k}" ${d.avisos?.[k] ? "checked" : ""}> ${t}</label>`).join("")}</div>
   <h2>Links del sistema</h2>
-  <p class="help">Todos piden clave la primera vez y después quedan guardados en ese celular o tablet. Para configurar un dispositivo del local sin tipear la clave, mandale el <b>link con acceso</b>.</p>
+  <p class="help">Cada uno entra con su usuario y contraseña. En la tablet del local la sesión dura un mes; en el panel del dueño, una semana.</p>
   <div class="links">
     <div class="card"><b>🌐 Web de pedidos (clientes)</b><p>La que va en la bio de Instagram y en WhatsApp.</p><code class="url">${base}</code><div class="acts"><a class="btn" href="/" target="_blank" rel="noopener">Abrir ↗</a><button class="btn" data-copy="${base}">Copiar link</button></div></div>
-    <div class="card"><b>📋 Pedidos (empleados)</b><p>Pedidos del día, venta de mostrador y avisos de stock. No muestra la plata de la caja.</p><code class="url">${base}/pedidos</code><div class="acts"><a class="btn y" href="/pedidos#key=${encodeURIComponent(claveEmp)}" target="_blank" rel="noopener">Abrir ↗</a><button class="btn" data-copy="${base}/pedidos#key=${encodeURIComponent(claveEmp)}">Copiar link con acceso</button></div></div>
-    <div class="card"><b>🕘 Fichar (tablet del local)</b><p>Cada empleado pone su PIN al entrar y al salir.</p><code class="url">${base}/fichar</code><div class="acts"><a class="btn y" href="/fichar#key=${encodeURIComponent(claveEmp)}" target="_blank" rel="noopener">Abrir ↗</a><button class="btn" data-copy="${base}/fichar#key=${encodeURIComponent(claveEmp)}">Copiar link con acceso</button></div></div>
-    <div class="card"><b>👑 Panel del dueño</b><p>Este panel. Usá tu clave de dueño; no se la pases a los empleados.</p><code class="url">${base}/dueno</code></div>
-    <div class="card"><b>🔑 Clave del local</b><p>La que usan los empleados para pedidos y fichaje.</p><code class="url">${esc(claveEmp)}</code></div>
+    <div class="card"><b>📋 Pedidos (empleados)</b><p>Pedidos del día, venta de mostrador y avisos de stock. No muestra la plata de la caja.</p><code class="url">${base}/pedidos</code><div class="acts"><a class="btn y" href="/pedidos" target="_blank" rel="noopener">Abrir ↗</a><button class="btn" data-copy="${base}/pedidos">Copiar link</button></div></div>
+    <div class="card"><b>🕘 Fichar (tablet del local)</b><p>Cada empleado pone su PIN al entrar y al salir.</p><code class="url">${base}/fichar</code><div class="acts"><a class="btn y" href="/fichar" target="_blank" rel="noopener">Abrir ↗</a><button class="btn" data-copy="${base}/fichar">Copiar link</button></div></div>
+    <div class="card"><b>👑 Panel del dueño</b><p>Este panel. Solo entran los usuarios con rol de dueño.</p><code class="url">${base}/dueno</code></div>
   </div>
+  <h2>Usuarios</h2>
+  <p class="help">Cada persona con su usuario: así queda registrado quién confirmó cada pedido. Los empleados ven pedidos y fichero; los dueños, todo. Al dar de baja a alguien se le cierra la sesión en todos lados.</p>
+  <div class="card"><table class="tbl"><thead><tr><th>Nombre</th><th>Usuario</th><th>Rol</th><th>Último ingreso</th><th></th></tr></thead><tbody>${(d.usuarios || []).map((u) => `<tr${u.activo ? "" : ' style="opacity:.5"'}><td>${esc(u.nombre)}${u.usuario === window.YO?.usuario ? " (vos)" : ""}</td><td>${esc(u.usuario)}</td><td>${u.rol === "dueno" ? "Dueño" : "Empleado"}</td><td>${u.ultimo ? new Date(u.ultimo).toLocaleString("es-AR", { dateStyle: "short", timeStyle: "short" }) : "—"}</td><td style="white-space:nowrap"><button class="btn" data-uclave="${esc(u.usuario)}">Cambiar contraseña</button> ${u.usuario === window.YO?.usuario ? "" : u.activo ? `<button class="btn r" data-ubaja="${esc(u.usuario)}">Dar de baja</button>` : `<button class="btn g" data-ualta="${esc(u.usuario)}">Reactivar</button>`}</td></tr>`).join("")}</tbody></table></div>
+  <form class="card" id="unuevo" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;align-items:end">
+    <label>Nombre<input name="nombre" required maxlength="40" placeholder="Ej: Juli"></label>
+    <label>Usuario<input name="usuario" required pattern="[a-z0-9._-]{3,24}" autocapitalize="none" placeholder="ej: juli"></label>
+    <label>Contraseña<input name="clave" type="password" required minlength="8" autocomplete="new-password"></label>
+    <label>Rol<select name="rol"><option value="empleado">Empleado</option><option value="dueno">Dueño</option></select></label>
+    <button class="btn y" type="submit">Crear usuario</button>
+  </form>
+  <p style="margin:8px 0 0"><button class="btn" id="salirB">Cerrar mi sesión</button></p>
   <h2>Datos de prueba</h2>
   <div class="card big-tog"><p class="help" style="margin:0;flex:1">Borra todos los pedidos, la caja, el stock, el personal y los fichajes. Usalo solo para dejar la demo en cero.</p><button class="btn r" id="resetB">Borrar todo</button></div>`;
   $("t-ajustes").querySelectorAll("[data-copy]").forEach((b) => (b.onclick = async () => { try { await navigator.clipboard.writeText(b.dataset.copy); toast("Link copiado ✓"); } catch { prompt("Copiá este link:", b.dataset.copy); } }));
@@ -554,13 +574,18 @@ async function verAjustes(d) {
     const a = Object.fromEntries([...$("t-ajustes").querySelectorAll("[data-aviso]")].map((x) => [x.dataset.aviso, x.checked]));
     try { await post({ op: "avisos", avisos: a }); toast("Avisos guardados ✓"); } catch (e) { toast(e.message, 1); }
   }));
+  const usr = async (body, ok) => { try { await post({ op: "usuario", ...body }); toast(ok); verAjustes(); } catch (e) { toast(e.message, 1); } };
+  $("t-ajustes").querySelectorAll("[data-uclave]").forEach((b) => (b.onclick = () => { const c = prompt(`Nueva contraseña para ${b.dataset.uclave} (mínimo 8 caracteres):`); if (c) usr({ accion: "clave", usuario: b.dataset.uclave, clave: c }, "Contraseña cambiada ✓"); }));
+  $("t-ajustes").querySelectorAll("[data-ubaja]").forEach((b) => (b.onclick = () => { if (confirm(`¿Dar de baja a ${b.dataset.ubaja}? Se le cierra la sesión.`)) usr({ accion: "baja", usuario: b.dataset.ubaja }, "Usuario dado de baja"); }));
+  $("t-ajustes").querySelectorAll("[data-ualta]").forEach((b) => (b.onclick = () => usr({ accion: "alta", usuario: b.dataset.ualta }, "Usuario reactivado ✓")));
+  $("unuevo").onsubmit = (e) => { e.preventDefault(); const f = new FormData(e.target); usr({ accion: "crear", ...Object.fromEntries(f), usuario: String(f.get("usuario")).toLowerCase() }, "Usuario creado ✓"); };
+  $("salirB").onclick = salir;
   $("botT").onclick = async () => { try { await post({ op: "bot", on: !d.botOn }); verAjustes(); toast(d.botOn ? "Bot apagado" : "Bot prendido"); } catch (e) { toast(e.message, 1); } };
   $("resetB").onclick = async () => {
     if (!confirm("¿Seguro? Se borra TODO y no se puede deshacer.")) return;
     if (prompt('Escribí BORRAR para confirmar') !== "BORRAR") return;
-    const r = await fetch("/api/reset", { method: "POST", headers: { "Content-Type": "application/json", "x-flama-key": KEY }, body: JSON.stringify({ confirmar: "si" }) }); toast(r.ok ? "Datos borrados" : "No se pudo borrar", !r.ok);
+    const r = await fetch("/api/reset", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ confirmar: "si" }) }); toast(r.ok ? "Datos borrados" : "No se pudo borrar", !r.ok);
   };
-  $("topPanel").href = `/pedidos#key=${encodeURIComponent(claveEmp)}`;
 }
 
 const VISTAS = { resumen: verResumen, stock: verStock, personal: verPersonal, menu: verMenu, ajustes: verAjustes };
@@ -572,9 +597,9 @@ async function abrir(t) {
 }
 document.querySelectorAll(".tabs button").forEach((b) => (b.onclick = () => abrir(b.dataset.t)));
 (async () => {
-  KEY = await sesion("flama_dueno", async (k) => (await fetch("/api/dueno?op=ajustes", { headers: { "x-flama-key": k } })).ok, "Panel del dueño");
+  KEY = await sesion("flama_dueno", null, "Panel del dueño");
+  if (KEY.rol !== "dueno") { document.body.innerHTML = `<div class="alert" style="margin:40px auto;max-width:420px">Tu usuario es de empleado: este panel es solo para el dueño. <a href="/pedidos">Ir a pedidos</a> · <a href="#" onclick="salir();return false">Salir</a></div>`; return; }
   abrir(VISTAS[location.hash.slice(1)] ? location.hash.slice(1) : "resumen");
-  api("ajustes").then((d) => { claveEmp = d.claveEmpleados; $("topPanel").href = `/pedidos#key=${encodeURIComponent(claveEmp)}`; }).catch(() => {});
 })();
 </script>
 </body>

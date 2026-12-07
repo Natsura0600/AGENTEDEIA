@@ -65,6 +65,7 @@ body{margin:0;background:var(--k);color:var(--w);font-family:Archivo,system-ui,s
 .pad button:disabled{opacity:.55;cursor:default}
 @media(max-width:760px){.pad{width:min(100%,360px)}.clock{font-size:clamp(45px,14vw,68px)}}
 </style>
+<script src="/js/botid.js" defer></script>
 </head>
 <body>
 <div class="left">
@@ -81,28 +82,36 @@ body{margin:0;background:var(--k);color:var(--w);font-family:Archivo,system-ui,s
 <div class="res" id="res" role="status"><div class="ic" id="ric"></div><h2 id="rh"></h2><p id="rp"></p><small id="rs"></small></div>
 <script>
 let KEY = "";
-// ---- Ingreso con clave (se guarda en este dispositivo, así el link queda limpio) ----
-function sesion(store, probar, titulo) {
-  // El link de acceso trae la clave después de "#" (nunca llega al servidor) o, en links viejos, en ?key=
-  const qs = new URLSearchParams(location.search), hs = new URLSearchParams(location.hash.slice(1));
-  let k = hs.get("key") || qs.get("key");
-  if (k) { try { localStorage.setItem(store, k); } catch {} qs.delete("key"); history.replaceState(null, "", location.pathname + (qs.toString() ? "?" + qs : "")); }
-  else { try { k = localStorage.getItem(store); } catch {} }
-  return (async () => (k && (await probar(k).catch(() => false))) ? k : pedirClave(store, probar, titulo))();
+// ---- Ingreso con usuario y contraseña. La sesión queda en una cookie segura que ningún script puede leer ----
+// Si una consulta responde "sin sesión" (se venció o el dueño dio de baja al usuario), vuelve a pedir el ingreso.
+const _fetch = window.fetch.bind(window);
+window.fetch = async (...a) => {
+  const r = await _fetch(...a);
+  if (r.status === 401 && /^\/api\/(?!sesion)/.test(String(a[0])) && window.YO) location.reload();
+  return r;
+};
+async function sesion(store, _probar, titulo) {
+  try { localStorage.removeItem(store); } catch {} // borra la clave vieja que guardaba la versión anterior
+  if (/key=/.test(location.hash + location.search)) history.replaceState(null, "", location.pathname);
+  try { const r = await _fetch("/api/sesion"); if (r.ok) return (window.YO = await r.json()); } catch {}
+  return pedirClave(titulo);
 }
-function pedirClave(store, probar, titulo) {
+function pedirClave(titulo) {
   return new Promise((resolve) => {
     const o = document.createElement("div"); o.className = "login";
-    o.innerHTML = `<form><img src="/img/logo-round.webp" alt=""><b>FLAMA</b><span>${titulo}</span><label for="lk">Clave</label><input id="lk" type="password" autocomplete="current-password" required><button type="submit">Entrar</button><p role="alert"></p></form>`;
-    document.body.append(o); const f = o.querySelector("form"), inp = o.querySelector("input"), msg = o.querySelector("p"); inp.focus();
+    o.innerHTML = `<form><img src="/img/logo-round.webp" alt=""><b>FLAMA</b><span>${titulo}</span><label for="lu">Usuario</label><input id="lu" autocomplete="username" autocapitalize="none" spellcheck="false" required><label for="lk">Contraseña</label><input id="lk" type="password" autocomplete="current-password" required><button type="submit">Entrar</button><p role="alert"></p></form>`;
+    document.body.append(o); const f = o.querySelector("form"), u = o.querySelector("#lu"), k = o.querySelector("#lk"), msg = o.querySelector("p"); u.focus();
     f.onsubmit = async (e) => {
-      e.preventDefault(); const v = inp.value.trim(); msg.textContent = "";
-      if (await probar(v).catch(() => false)) { try { localStorage.setItem(store, v); } catch {} o.remove(); resolve(v); }
-      else { msg.textContent = "Clave incorrecta"; inp.select(); }
+      e.preventDefault(); msg.textContent = ""; const b = f.querySelector("button"); b.disabled = true;
+      try {
+        const r = await _fetch("/api/sesion", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ usuario: u.value.trim(), clave: k.value }) });
+        const d = await r.json().catch(() => ({}));
+        if (r.ok) { o.remove(); resolve((window.YO = d)); } else { msg.textContent = d.error || "No se pudo entrar"; k.select(); }
+      } catch { msg.textContent = "Sin conexión, probá de nuevo"; } finally { b.disabled = false; }
     };
   });
 }
-function salir(store) { try { localStorage.removeItem(store); } catch {} location.reload(); }
+async function salir() { try { await _fetch("/api/sesion", { method: "DELETE" }); } catch {} location.reload(); }
 
 const $ = (id) => document.getElementById(id);
 const TZ = "America/Argentina/Buenos_Aires";
@@ -134,7 +143,7 @@ async function enviar() {
   busy = true; dots();
   $("msg").textContent = "Registrando…";
   try {
-    const r = await fetch("/api/fichar", { method: "POST", headers: { "Content-Type": "application/json", "x-flama-key": KEY }, body: JSON.stringify({ pin }) });
+    const r = await fetch("/api/fichar", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ pin }) });
     const d = await r.json(); if (!r.ok) throw new Error(d.error || "Error");
     $("msg").textContent = "";
     const entra = d.tipo === "entrada";
@@ -153,13 +162,13 @@ async function enviar() {
 }
 async function cargar() {
   try {
-    const d = await (await fetch("/api/fichar", { headers: { "x-flama-key": KEY } })).json();
+    const d = await (await fetch("/api/fichar", { headers: {} })).json();
     $("now").innerHTML = d.ahora?.length ? d.ahora.map((a) => `<span>🟢 ${a.nombre.replace(/[<>&]/g, "")} · ${hora(a.desde)}</span>`).join("") : "<p>Nadie fichó todavía.</p>";
   } catch {}
 }
 dots();
 (async () => {
-  KEY = await sesion("flama_local", async (k) => (await fetch("/api/fichar", { headers: { "x-flama-key": k } })).ok, "Fichero de personal");
+  KEY = await sesion("flama_local", null, "Fichero de personal");
   cargar(); setInterval(() => { if (!document.hidden) cargar(); }, 60000);
 })();
 </script>

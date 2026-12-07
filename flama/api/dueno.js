@@ -1,6 +1,6 @@
 // Panel del dueño: resumen de caja, stock y recetas, personal, menú (precios, agotados, fotos) y ajustes.
 import { redis } from "../lib/redis.js";
-import { autorizar, CLAVE_EMPLEADOS } from "../lib/auth.js";
+import { autorizar, leerUsuarios, publicos, crearUsuario, cambiarClave, darDeBaja, reactivar } from "../lib/auth.js";
 import { cajaHoy, cajaMes, panelState, avisos, guardarAvisos } from "../lib/orders.js";
 import { getStock, guardarIngredientes, guardarRecetas, mover, movimientos, bajos } from "../lib/stock.js";
 import { empleados, guardarEmpleado, borrarEmpleado, resumenMes, trabajandoAhora, editarFichaje, mesDe } from "../lib/personal.js";
@@ -20,7 +20,7 @@ export default async function handler(req, res) {
   try {
     if (req.method === "GET") return res.json(await leer(req.query.op, req.query));
     const b = req.body || {};
-    await escribir(b);
+    await escribir(b, req.usuario);
     return res.json({ ok: true, ...(await leer(b.vista || "", b)) });
   } catch (e) {
     return res.status(400).json({ error: e.message });
@@ -67,12 +67,12 @@ async function leer(op, q) {
   }
   if (op === "ajustes") {
     const st = await panelState();
-    return { botOn: st.botOn, claveEmpleados: CLAVE_EMPLEADOS(), avisos: await avisos(true) };
+    return { botOn: st.botOn, avisos: await avisos(true), usuarios: publicos(await leerUsuarios()) };
   }
   return {};
 }
 
-async function escribir(b) {
+async function escribir(b, yo) {
   switch (b.op) {
     // ---- stock ----
     case "mov": { // ingreso (+), merma (−) o conteo (fija el valor real)
@@ -131,6 +131,15 @@ async function escribir(b) {
     // ---- ajustes ----
     case "bot": await redis.set("flama:bot_off", b.on ? "0" : "1"); return;
     case "avisos": await guardarAvisos(b.avisos || {}); return;
+    // ---- usuarios ----
+    case "usuario": {
+      const u = String(b.usuario || "").toLowerCase();
+      if (b.accion === "crear") { await crearUsuario({ usuario: u, nombre: b.nombre, rol: b.rol, clave: b.clave }); return; }
+      if (b.accion === "clave") { await cambiarClave(u, b.clave); return; }
+      if (b.accion === "baja") { await darDeBaja(u, yo.u); return; }
+      if (b.accion === "alta") { await reactivar(u); return; }
+      throw new Error("Acción inválida");
+    }
     default: throw new Error("Operación desconocida");
   }
 }
