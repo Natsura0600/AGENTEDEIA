@@ -1,8 +1,9 @@
 // Ingreso a los paneles: POST {usuario, clave} → cookie de sesión; GET → quién soy; DELETE → salir.
+import { conRegistro, registrarError } from "../lib/errores.js";
 import { ingresar, salir, sesionDe } from "../lib/auth.js";
 import { esBot } from "../lib/bots.js";
 
-export default async function handler(req, res) {
+async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
   if (req.method === "GET") {
     const s = await sesionDe(req);
@@ -17,3 +18,4 @@ export default async function handler(req, res) {
   try { res.json(await ingresar(req, res, b.usuario, b.clave)); }
   catch (e) { res.status(e.status || 400).json({ error: e.message }); }
 }
+export default conRegistro("ingreso", handler);

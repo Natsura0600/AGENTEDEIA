@@ -6,6 +6,8 @@ import { getStock, guardarIngredientes, guardarRecetas, mover, movimientos, bajo
 import { empleados, guardarEmpleado, borrarEmpleado, resumenMes, trabajandoAhora, editarFichaje, mesDe, importarFichajes } from "../lib/personal.js";
 import { getMenu, guardarCarta } from "../lib/menu.js";
 import { sumarJSON, moverStock, usandoScripts } from "../lib/atomico.js";
+import { leerAlertas, marcarVistas } from "../lib/errores.js";
+import { estadoRespaldos, guardarRespaldoMensual } from "../lib/respaldo.js";
 
 export const config = { api: { bodyParser: { sizeLimit: "3mb" } } };
 const mesOk = (m) => (/^\d{4}-\d{2}$/.test(m || "") ? m : mesDe());
@@ -73,6 +75,10 @@ async function leer(op, q) {
     const st = JSON.parse(await redis.get(sk)); await redis.del(sk, lk);
     return { scripts: usandoScripts(), caja: r.n === 10 && r.sub.a === 20, stock: st.x.cant === 5 };
   }
+  if (op === "alertas") {
+    const [a, r] = await Promise.all([leerAlertas(), estadoRespaldos()]);
+    return { alertas: a.items, nuevas: a.nuevas, respaldos: r };
+  }
   if (op === "ajustes") {
     return { usuarios: publicos(await leerUsuarios()) };
   }
@@ -81,6 +87,8 @@ async function leer(op, q) {
 
 async function escribir(b, yo) {
   switch (b.op) {
+    case "alertasVistas": await marcarVistas(); return;
+    case "respaldoAhora": await guardarRespaldoMensual(); return;
     // ---- stock ----
     case "mov": { // ingreso (+), merma (−) o conteo (fija el valor real)
       const { ing } = await getStock();

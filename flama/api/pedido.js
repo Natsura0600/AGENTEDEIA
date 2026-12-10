@@ -1,6 +1,7 @@
 // Pedido directo desde el carrito de la web (sin chat ni IA).
 // POST { items:[{id,cantidad,tamano,veggie,extras,nota}], entrega:"retiro"|"envio", direccion?, zona?, nombre, comentarios? }
 // → { ok, id, seg, seguimiento, pagar }   "pagar" = link de Mercado Pago (null en modo demo: el pedido ya entró a cocina)
+import { conRegistro, registrarError } from "../lib/errores.js";
 import { randomBytes } from "node:crypto";
 import { esBot } from "../lib/bots.js";
 import { getMenu, calcular, abierto, LOCAL } from "../lib/menu.js";
@@ -13,7 +14,7 @@ import { ipDe, limite } from "../lib/auth.js";
 export const config = { maxDuration: 30 };
 const fail = (res, s, error) => res.status(s).json({ error });
 
-export default async function handler(req, res) {
+async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
   if (req.method !== "POST") return res.status(405).end();
   const org = req.headers.origin;
@@ -61,9 +62,10 @@ export default async function handler(req, res) {
   } else {
     o.estado = "pago_pendiente"; o.pago = "mercadopago";
     try { const p = await crearPreferencia(o); o.mpPref = p.id; o.mpUrl = p.url; }
-    catch (e) { console.error(e); return fail(res, 502, "No pudimos abrir Mercado Pago. Probá de nuevo en un momento."); }
+    catch (e) { console.error(e); await registrarError("Mercado Pago (crear pago)", e); return fail(res, 502, "No pudimos abrir Mercado Pago. Probá de nuevo en un momento."); }
   }
   await sincronizarStock(o);
   await saveOrder(o);
   res.json({ ok: true, id: o.id, seg: o.seg, seguimiento: `/pedido/${o.seg}`, pagar: demo ? null : o.mpUrl, demo });
 }
+export default conRegistro("pedido", handler);

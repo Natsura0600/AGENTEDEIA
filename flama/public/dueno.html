@@ -316,6 +316,8 @@ details.glass[open] summary{margin-bottom:12px}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.glass,.card,.kpi,.scroll,.ing,.pcard,.links .card,header{background:#1d1a17f2}}
 @media(prefers-reduced-transparency:reduce){.glass,.card,.kpi,.scroll,.ing,.pcard,.links .card,header,.btn{-webkit-backdrop-filter:none;backdrop-filter:none;background:#1d1a17}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.albadge[hidden]{display:none}.help a{color:var(--y)}
+.albadge{display:inline-block;min-width:18px;padding:1px 6px;border-radius:999px;background:#ff5a47;color:#fff;font-size:11px;font-weight:900;margin-left:4px;vertical-align:1px}
 </style>
 <script src="/js/botid.js" defer></script>
 </head>
@@ -330,6 +332,7 @@ details.glass[open] summary{margin-bottom:12px}
 <button role="tab" data-t="stock" aria-selected="false">📦 Stock</button>
 <button role="tab" data-t="personal" aria-selected="false">👥 Personal</button>
 <button role="tab" data-t="menu" aria-selected="false">🍔 Menú</button>
+<button role="tab" data-t="alertas" aria-selected="false">🔔 Alertas <span id="alBadge" class="albadge" hidden></span></button>
 <button role="tab" data-t="ajustes" aria-selected="false">⚙️ Ajustes</button>
 </nav>
 </header>
@@ -338,6 +341,7 @@ details.glass[open] summary{margin-bottom:12px}
 <section id="t-stock" hidden></section>
 <section id="t-personal" hidden></section>
 <section id="t-menu" hidden></section>
+<section id="t-alertas" hidden></section>
 <section id="t-ajustes" hidden></section>
 </main>
 <dialog id="dlg"><form method="dialog" id="dlgf"></form></dialog>
@@ -786,7 +790,26 @@ async function verAjustes(d) {
   };
 }
 
-const VISTAS = { resumen: verResumen, stock: verStock, personal: verPersonal, menu: verMenu, ajustes: verAjustes };
+function pintarBadge(n) { const b = $("alBadge"); b.hidden = !n; b.textContent = n || ""; }
+async function verAlertas() {
+  const d = await api("alertas");
+  const fh = (t) => new Date(t).toLocaleString("es-AR", { timeZone: "America/Argentina/Buenos_Aires", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+  const dias = d.respaldos.descarga ? Math.floor((Date.now() - d.respaldos.descarga) / 864e5) : null;
+  const vencido = dias === null || dias > 35;
+  $("t-alertas").innerHTML = `
+  <h2>Alertas del sistema</h2>
+  <p class="help">Acá aparece cualquier cosa que falle: un pedido que no se pudo guardar, Mercado Pago que no respondió, un pago que no coincide con el pedido o un respaldo que no se pudo hacer. Si no hay nada, todo anda bien. Mirá esta pestaña cuando veas el número rojo.</p>
+  ${d.alertas.length ? `<div class="scroll"><table><thead><tr><th>Cuándo</th><th>Dónde</th><th>Qué pasó</th></tr></thead><tbody>${d.alertas.map((a) => `<tr><td class="n">${fh(a.t)}</td><td><b>${esc(a.o)}</b>${a.n === "aviso" ? ` <span class="warnc">aviso</span>` : ""}</td><td>${esc(a.m)}</td></tr>`).join("")}</tbody></table></div><div class="acts" style="margin-top:12px"><button class="btn" id="alVistas">Marcar como vistas</button></div>` : `<div class="card"><b>✅ Sin fallas en los últimos 30 días</b><p>Todo funcionó bien.</p></div>`}
+  <h2 style="margin-top:28px">Respaldo</h2>
+  <p class="help">El día 1 de cada mes el sistema guarda solo una copia completa (carta, empleados, stock, caja y fichajes de los últimos 13 meses; sin contraseñas). Esa copia queda en la misma base de datos, así que <b>bajá una a tu computadora una vez por mes</b>: es la que te salva si la base se pierde.</p>
+  ${vencido ? `<p class="help warnc">⚠️ ${dias === null ? "Todavía no bajaste ningún respaldo a tu computadora." : `Hace ${dias} días que no bajás un respaldo.`}</p>` : `<p class="help">Último respaldo descargado hace ${dias} ${dias === 1 ? "día" : "días"}.</p>`}
+  <div class="acts"><a class="btn y" href="/api/export?tipo=respaldo">Descargar respaldo de hoy</a><button class="btn" id="respAhora">Guardar copia mensual ahora</button></div>
+  ${d.respaldos.meses.length ? `<p class="help" style="margin-top:14px">Copias mensuales guardadas: ${d.respaldos.meses.map((m) => `<a href="/api/export?tipo=respaldo&mes=${m}">${m}</a>`).join(" · ")}</p>` : `<p class="help" style="margin-top:14px">Todavía no hay copias mensuales automáticas (la primera se hace el próximo día 1).</p>`}`;
+  const v = $("alVistas"); if (v) v.onclick = async () => { await post({ op: "alertasVistas" }); toast("Listo ✓"); pintarBadge(0); verAlertas(); };
+  $("respAhora").onclick = async () => { try { await post({ op: "respaldoAhora" }); toast("Copia guardada ✓"); verAlertas(); } catch (e) { toast(e.message, 1); } };
+  pintarBadge(d.nuevas);
+}
+const VISTAS = { resumen: verResumen, stock: verStock, personal: verPersonal, menu: verMenu, alertas: verAlertas, ajustes: verAjustes };
 async function abrir(t) {
   document.querySelectorAll(".tabs button").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.t === t)));
   Object.keys(VISTAS).forEach((k) => ($("t-" + k).hidden = k !== t));
@@ -798,6 +821,7 @@ document.querySelectorAll(".tabs button").forEach((b) => (b.onclick = () => abri
   KEY = await sesion("flama_dueno", null, "Panel del dueño");
   if (KEY.rol !== "dueno") { document.body.innerHTML = `<div class="alert" style="margin:40px auto;max-width:420px">Tu usuario es de empleado: este panel es solo para el dueño. <a href="/pedidos">Ir a pedidos</a> · <a href="#" onclick="salir();return false">Salir</a></div>`; return; }
   abrir(VISTAS[location.hash.slice(1)] ? location.hash.slice(1) : "resumen");
+  api("alertas").then((d) => pintarBadge(d.nuevas)).catch(() => {});
 })();
 </script>
 </body>

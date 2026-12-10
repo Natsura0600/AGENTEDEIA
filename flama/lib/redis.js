@@ -20,6 +20,7 @@ const memory = {
   async del(...ks) { let n = 0; ks.flat().forEach((k) => { if (mem.delete(k)) n++; }); return n; },
   async mget(...ks) { return ks.flat().map((k) => { const v = vivo(k); return v && typeof v.val === "string" ? v.val : null; }); },
   async incr(k) { const n = Number((await this.get(k)) || 0) + 1; const v = vivo(k); mem.set(k, { val: String(n), exp: v?.exp || 0 }); return n; },
+  async ltrim(k, a, b) { const l = lista(k); const v = vivo(k); if (v) mem.set(k, { val: l.slice(a, b === -1 ? undefined : b + 1), exp: v.exp }); return "OK"; },
   async expire(k, sec) { const v = vivo(k); if (!v) return 0; v.exp = Date.now() + sec * 1000; return 1; },
   async lpush(k, ...vals) { const a = lista(k); a.unshift(...vals.reverse()); const v = vivo(k); mem.set(k, { val: a, exp: v?.exp || 0 }); return a.length; },
   async rpush(k, ...vals) { const a = lista(k); a.push(...vals); const v = vivo(k); mem.set(k, { val: a, exp: v?.exp || 0 }); return a.length; },

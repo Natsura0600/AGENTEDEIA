@@ -1,5 +1,6 @@
 // Panel de empleados (y del dueño): pedidos del día, cambios de estado, venta de mostrador.
 // Consumo: si nada cambió, 1 comando por consulta. Si cambió, baja solo los pedidos que cambiaron.
+import { conRegistro, registrarError } from "../lib/errores.js";
 import { listOrders, cambiosDesde, getOrder, saveOrder, sumarCaja, contarCancelado, nextId, jornada, ESTADOS, conCandado } from "../lib/orders.js";
 import { sincronizarStock, bajos } from "../lib/stock.js";
 import { getMenu, calcular } from "../lib/menu.js";
@@ -9,7 +10,7 @@ import { autorizar, ipDe, BLOQUEO, claveSesion } from "../lib/auth.js";
 const PRIO = ["normal", "alta", "urgente"]; // prioridad en cocina, la elige quien carga la venta en el mostrador
 const parse = (v) => { try { return JSON.parse(v); } catch { return null; } };
 
-export default async function handler(req, res) {
+async function handler(req, res) {
   const body = (req.method === "POST" && req.body && typeof req.body === "object") ? req.body : {};
 
   if (req.method === "GET") {
@@ -88,3 +89,4 @@ export default async function handler(req, res) {
     res.json({ ok: true, estado });
   } catch (e) { res.status(409).json({ error: e.message }); }
 }
+export default conRegistro("panel de pedidos", handler);

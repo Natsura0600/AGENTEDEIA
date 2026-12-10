@@ -2,11 +2,21 @@
 import { cajaMes } from "../lib/orders.js";
 import { autorizar } from "../lib/auth.js";
 import { resumenMes } from "../lib/personal.js";
+import { armarRespaldo, leerRespaldo, anotarDescarga } from "../lib/respaldo.js";
 
 export default async function handler(req, res) {
   if (!(await autorizar(req, res, "dueno"))) return;
   const mes = /^\d{4}-\d{2}$/.test(req.query.mes || "") ? req.query.mes
     : new Date().toLocaleDateString("en-CA", { timeZone: "America/Argentina/Buenos_Aires" }).slice(0, 7);
+  if (req.query.tipo === "respaldo") {
+    const m = /^\d{4}-\d{2}$/.test(req.query.mes || "") ? req.query.mes : null;
+    const r = m ? await leerRespaldo(m) : await armarRespaldo();
+    if (!r) return res.status(404).json({ error: "No hay respaldo de ese mes" });
+    await anotarDescarga();
+    res.setHeader("Content-Type", "application/json; charset=utf-8");
+    res.setHeader("Content-Disposition", `attachment; filename="flama-respaldo-${m || mes}.json"`);
+    return res.send(JSON.stringify(r));
+  }
   if (req.query.tipo === "horas") return horas(res, mes);
   const dias = await cajaMes(mes);
   const rows = [["Fecha", "Pedidos", "Retiro", "Delivery", "Mostrador", "Cancelados", "Envíos cobrados", "Efectivo", "Transferencia", "Tarjeta", "Mercado Pago", "Demo (sin cobro)", "Total caja", "Ticket promedio", "Más vendido"]];
