@@ -6,6 +6,7 @@ import { getMenu, calcular } from "../lib/menu.js";
 import { redis } from "../lib/redis.js";
 import { autorizar, ipDe, BLOQUEO, claveSesion } from "../lib/auth.js";
 
+const PRIO = ["normal", "alta", "urgente"]; // prioridad en cocina, la elige quien carga la venta en el mostrador
 const parse = (v) => { try { return JSON.parse(v); } catch { return null; } };
 
 export default async function handler(req, res) {
@@ -33,14 +34,14 @@ export default async function handler(req, res) {
 
   // Venta de mostrador: ya está cobrada, entra directo a cocina y descuenta stock.
   if (body.mostrador) {
-    const { items, pago, nombre } = body.mostrador;
+    const { items, pago, nombre, prioridad, motivo } = body.mostrador;
     if (!Array.isArray(items) || !items.length) return res.status(400).json({ error: "Agregá al menos un producto" });
     let calc;
     try { calc = calcular(items, "retiro", null, await getMenu()); } catch (e) { return res.status(400).json({ error: e.message }); }
     const o = {
       id: await nextId(), chat: "local:mostrador", canal: "mostrador", createdAt: Date.now(), jornada: jornada(),
       nombre: String(nombre || "").trim().slice(0, 40) || "Mostrador", entrega: "local", lineas: calc.lineas, envio: 0, total: calc.total, items: calc.items,
-      pago: ["efectivo", "transferencia", "tarjeta"].includes(pago) ? pago : "efectivo", estado: "en_preparacion", pagoVerificadoPor: "local", por: req.usuario.nombre,
+      pago: ["efectivo", "transferencia", "tarjeta"].includes(pago) ? pago : "efectivo", estado: "en_preparacion", pagoVerificadoPor: "local", por: req.usuario.nombre, prioridad: PRIO.includes(prioridad) ? prioridad : "normal", ...(PRIO.includes(prioridad) && prioridad !== "normal" && String(motivo || "").trim() ? { motivoPrio: String(motivo).replace(/\s+/g, " ").trim().slice(0, 40) } : {}),
     };
     await sincronizarStock(o);
     await saveOrder(o);
@@ -48,6 +49,21 @@ export default async function handler(req, res) {
   }
 
   const id = String(body.id || "").replace(/\D/g, "").slice(0, 12), estado = String(body.estado || "");
+  // Cambiar la prioridad de un pedido que ya está cargado (sin cambiar su estado)
+  if (id && body.prioridad !== undefined && !estado) {
+    if (!PRIO.includes(body.prioridad)) return res.status(400).json({ error: "Prioridad inválida" });
+    try {
+      const r = await conCandado(id, async () => {
+        const o = await getOrder(id);
+        if (!o) return { error: "Ese pedido ya no existe", status: 404 };
+        o.prioridad = body.prioridad; o.por = req.usuario.nombre;
+        await saveOrder(o);
+        return {};
+      });
+      if (r.error) return res.status(r.status).json({ error: r.error });
+      return res.json({ ok: true, prioridad: body.prioridad });
+    } catch (e) { return res.status(409).json({ error: e.message }); }
+  }
   if (!id || !ESTADOS[estado]) return res.status(400).json({ error: "Pedido o estado inválido" });
   try {
     const r = await conCandado(id, async () => {

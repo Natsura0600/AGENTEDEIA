@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#0c0b0a">
+<meta name="theme-color" content="#0a0908">
 <title>Pedidos · Flama</title>
 <link rel="icon" type="image/png" href="/img/favicon.png">
 <link rel="preload" href="/fonts/anton.woff2" as="font" type="font/woff2" crossorigin>
@@ -214,6 +214,7 @@ header{padding-inline:clamp(16px,3vw,36px);border-bottom:1px solid var(--line)}
 @media(max-width:900px){.board{grid-template-columns:minmax(0,1fr)}.shift{padding-top:17px}.tools{gap:5px}.tools .tbtn{padding-inline:9px}.col{padding:8px}}
 @media(prefers-reduced-motion:reduce){.live i,.card.nuevo{animation:none}}
 </style>
+<link rel="stylesheet" href="/css/glass.css">
 <script src="/js/botid.js" defer></script>
 </head>
 <body>
@@ -250,7 +251,9 @@ header{padding-inline:clamp(16px,3vw,36px);border-bottom:1px solid var(--line)}
 <div class="mbox"><div class="mcat"><h3>Venta de mostrador</h3><div id="mcat"></div></div>
 <div class="mtick"><div class="head"><h3>Ticket</h3><button class="tbtn" id="mclose" type="button" aria-label="Cerrar">✕</button></div><div class="mlines" id="mlines"></div>
 <div class="mfoot"><input id="mnombre" class="mnom" placeholder="Nombre o número de mesa (opcional)" maxlength="40" aria-label="Nombre o mesa"><div class="tot"><span class="mono">Total</span><b id="mtotal">$0</b></div>
-<div class="pago3" role="group" aria-label="Forma de pago"><button type="button" data-pago="efectivo" aria-pressed="true">💵 Efectivo</button><button type="button" data-pago="transferencia" aria-pressed="false">🏦 Transf.</button><button type="button" data-pago="tarjeta" aria-pressed="false">💳 Tarjeta</button></div>
+<div class="mono plab">Prioridad en cocina</div><div class="prio3" role="group" aria-label="Prioridad en cocina"><button type="button" data-prio="normal" aria-pressed="true">Normal</button><button type="button" data-prio="alta" aria-pressed="false">⚡ Prioridad</button><button type="button" data-prio="urgente" aria-pressed="false">🔥 Urgente</button></div>
+<div class="motivo" id="motivobox" hidden><div class="mchips"><button type="button" data-mot="👨‍👩‍👧 Familia">👨‍👩‍👧 Familia</button><button type="button" data-mot="👥 Grupo grande">👥 Grupo grande</button><button type="button" data-mot="🎂 Cumpleaños">🎂 Cumple</button><button type="button" data-mot="⏱ Apurado">⏱ Apurado</button></div><input id="mmotivo" class="mnom" maxlength="40" placeholder="Motivo para la cocina (opcional)" aria-label="Motivo de la prioridad"></div>
+<div class="mono plab">Forma de pago</div><div class="pago3" role="group" aria-label="Forma de pago"><button type="button" data-pago="efectivo" aria-pressed="true">💵 Efectivo</button><button type="button" data-pago="transferencia" aria-pressed="false">🏦 Transf.</button><button type="button" data-pago="tarjeta" aria-pressed="false">💳 Tarjeta</button></div>
 <button class="go green" type="button" id="mok">Cobrado → mandar a cocina</button></div></div></div></div>
 
 <script>
@@ -367,13 +370,16 @@ function paintAgo(e) {
 }
 setInterval(() => document.querySelectorAll(".ago").forEach(paintAgo), 30000);
 
+const RANGO = { normal: 0, alta: 1, urgente: 2 };
+const PRIO_TXT = { normal: "Normal", alta: "⚡ Prioridad", urgente: "🔥 Urgente" };
 function card(o, nuevo) {
-  const c = el("article", `card e-${o.estado}${nuevo ? " nuevo" : ""}`);
+  const c = el("article", `card e-${o.estado}${o.prioridad && o.prioridad !== "normal" ? " p-" + o.prioridad : ""}${nuevo ? " nuevo" : ""}`);
   const top = el("div", "ctop");
   const left = el("div"); left.append(el("div", "num", "#" + o.id));
   const chips = el("div", "chips");
   chips.append(o.canal === "mostrador" ? el("span", "chip most", "🧾 Mostrador · " + (o.pago || "efectivo")) : el("span", "chip " + (o.entrega === "envio" ? "env" : "ret"), o.entrega === "envio" ? "🛵 Delivery" : "🏪 Retiro"));
   const ago = el("span", "ago"); ago.dataset.t = o.createdAt; ago.dataset.activo = ACTIVOS.includes(o.estado) ? "1" : "0"; ago.title = "Entró a las " + hhmm(o.createdAt); paintAgo(ago);
+  if (o.prioridad && o.prioridad !== "normal" && ACTIVOS.includes(o.estado)) chips.prepend(el("span", "chip prio " + o.prioridad, PRIO_TXT[o.prioridad] + (o.motivoPrio ? " · " + o.motivoPrio : "")));
   chips.append(ago); top.append(left, chips); c.append(top);
   if (o.canal !== "mostrador" || o.nombre !== "Mostrador") c.append(el("div", "who", o.nombre || "Sin nombre"));
   if (o.entrega === "envio" && o.direccion) {
@@ -419,6 +425,10 @@ function card(o, nuevo) {
     en_camino: ["Entregado", "entregado", "green"],
   }[o.estado];
   if (next) c.append(btn(next[0], "go " + (next[2] || ""), () => setEstado(o.id, next[1])));
+  if (["en_preparacion", "programado", "pago_pendiente", "pago_a_verificar"].includes(o.estado)) {
+    const sig = { normal: "alta", alta: "urgente", urgente: "normal" }[o.prioridad || "normal"];
+    c.append(btn("Prioridad: " + PRIO_TXT[o.prioridad || "normal"] + " · cambiar", "prbtn", async () => { const r = await api("/api/orders", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: o.id, prioridad: sig }) }); if (!r.ok) tst("No se pudo cambiar la prioridad", 1); load(true); }));
+  }
   if (ACTIVOS.includes(o.estado)) c.append(btn("Cancelar pedido", "cancel", () => { if (confirm(`¿Cancelar el pedido #${o.id}?`)) setEstado(o.id, "cancelado"); }));
   return c;
 }
@@ -440,7 +450,7 @@ function render(d) {
   tabs.hidden = soloCocina;
   for (const col of soloCocina ? COLS.filter((c) => c.id === "cocina") : COLS) {
     const items = visibles.filter((o) => col.estados.includes(o.estado));
-    if (col.id !== "fin") items.sort((a, b) => a.createdAt - b.createdAt); // los más viejos primero
+    if (col.id !== "fin") items.sort((a, b) => (RANGO[b.prioridad] || 0) - (RANGO[a.prioridad] || 0) || a.createdAt - b.createdAt); // primero los urgentes, y dentro de cada prioridad los más viejos
     else items.sort((a, b) => b.updatedAt - a.updatedAt);
     const total = items.length; if (col.id === "fin" && items.length > 40) items.length = 40;
     const s = el("section", "col" + (col.id === activeCol ? " active" : "")); s.id = "col-" + col.id;
@@ -466,7 +476,7 @@ $("cocina").onclick = () => {
   aplicarFiltros();
 };
 // ---- Venta de mostrador ----
-let carta = null, ticket = [], pago = "efectivo";
+let carta = null, ticket = [], pago = "efectivo", prio = "normal";
 function tst(msg, err) { const t = el("div", "tst" + (err ? " err" : ""), msg); document.body.append(t); setTimeout(() => t.remove(), 2600); }
 async function abrirMostrador() {
   try { carta = await (await fetch("/api/menu")).json(); } catch { if (!carta) return tst("No se pudo cargar el menú", 1); }
@@ -510,6 +520,8 @@ function pintarTicket() {
   $("mok").disabled = !ticket.length;
 }
 document.querySelectorAll("[data-pago]").forEach((b) => (b.onclick = () => { pago = b.dataset.pago; document.querySelectorAll("[data-pago]").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); }));
+document.querySelectorAll("[data-prio]").forEach((b) => (b.onclick = () => { prio = b.dataset.prio; document.querySelectorAll("[data-prio]").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); $("motivobox").hidden = prio === "normal"; if (prio === "normal") $("mmotivo").value = ""; }));
+document.querySelectorAll("[data-mot]").forEach((b) => (b.onclick = () => { $("mmotivo").value = b.dataset.mot; }));
 const cerrarM = () => $("mdlg").classList.remove("open");
 $("mostbtn").onclick = abrirMostrador; $("mclose").onclick = $("mbd").onclick = cerrarM;
 $("mok").onclick = async () => {
@@ -517,9 +529,9 @@ $("mok").onclick = async () => {
   const items = ticket.map((l) => ({ id: l.id, cantidad: l.cantidad, ...(l.tam ? { tamano: l.tamano, veggie: l.veggie, extras: Object.entries(l.ext).flatMap(([id, n]) => Array(n).fill(id)) } : {}) }));
   $("mok").disabled = true;
   try {
-    const r = await api("/api/orders", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mostrador: { items, pago, nombre: $("mnombre").value } }) });
+    const r = await api("/api/orders", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mostrador: { items, pago, nombre: $("mnombre").value, prioridad: prio, motivo: $("mmotivo").value } }) });
     const d = await r.json(); if (!r.ok) throw new Error(d.error || "Error");
-    tst(`✓ Venta #${d.id} a cocina · ${money(d.total)}`); ticket = []; $("mnombre").value = ""; cerrarM(); load();
+    tst(`✓ Venta #${d.id} a cocina · ${money(d.total)}`); ticket = []; $("mnombre").value = ""; prio = "normal"; $("mmotivo").value = ""; $("motivobox").hidden = true; document.querySelectorAll("[data-prio]").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.prio === "normal"))); cerrarM(); load();
   } catch (e) { tst(e.message, 1); } finally { $("mok").disabled = false; }
 };
 $("lb").onclick = () => $("lb").classList.remove("open");
