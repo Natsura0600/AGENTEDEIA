@@ -751,6 +751,9 @@ function pintarMenu() {
   <h2>Zonas de envío <span class="sp"></span><button class="btn" id="nuevaZona">＋ Nueva zona</button></h2>
   <p class="help">La zona se elige sola con la dirección del cliente: el sistema mide la distancia en línea recta desde el local y usa la primera zona que alcance. Más lejos que la última, no se toma delivery. Una zona <b>sin km</b> queda solo para elegirla a mano.</p>
   <div class="card" style="padding:0">${C.zonas.map((z, i) => `<div class="crow"><input class="nm" style="flex:2" data-b="zonas.${i}.nombre" value="${esc(z.nombre)}" aria-label="Nombre de la zona"><label class="inl">Hasta <input type="number" min="0" max="60" step="0.5" data-b="zonas.${i}.hastaKm" value="${z.hastaKm || ""}" placeholder="—" aria-label="Hasta cuántos km"> km</label><label class="inl">$ <input type="number" min="0" step="100" data-b="zonas.${i}.precio" value="${z.precio}" aria-label="Precio"></label><span class="sp"></span><button type="button" class="btn sm r" data-zdel="${i}">Borrar</button></div>`).join("")}</div>
+  <h2>Barrios privados <span class="sp"></span><button class="btn" id="nuevoBarrio">＋ Nuevo barrio</button></h2>
+  <p class="help">Countries y barrios cerrados no los encuentra ningún mapa. Cuando el cliente escribe uno de estos nombres lo elige de una lista y se le cobra la <b>zona que le asignes acá</b> (sin medir km). En "Otros nombres" poné cómo lo escribe la gente, separado por coma. El cliente además pone el lote, manzana o calle.</p>
+  <div class="card" style="padding:0">${(C.barrios || []).map((b, i) => `<div class="crow"><input class="nm" style="flex:2" data-b="barrios.${i}.nombre" value="${esc(b.nombre)}" aria-label="Nombre del barrio"><input class="nm" style="flex:2" data-b="barrios.${i}.alias" value="${esc(b.alias || "")}" placeholder="Otros nombres (coma)" aria-label="Otros nombres del barrio"><select data-b="barrios.${i}.zona" aria-label="Zona del barrio" style="flex:2">${C.zonas.map((z) => `<option value="${esc(z.id)}" ${z.id === b.zona ? "selected" : ""}>${esc(z.nombre)} · ${money(z.precio)}</option>`).join("")}</select><span class="sp"></span><button type="button" class="btn sm r" data-bdel="${i}">Borrar</button></div>`).join("") || `<p class="help" style="padding:12px">Sin barrios cargados.</p>`}</div>
   <div class="card geoc">
     <div class="crow"><b>📍 Ubicación del local</b><span class="mono" id="origenTxt" style="color:var(--mut)">buscando…</span><span class="sp"></span><a class="btn sm" id="origenMapa" target="_blank" rel="noopener" hidden>Ver en el mapa ↗</a></div>
     <div class="crow"><input id="ubic" value="${C.ubicacion ? `${C.ubicacion.lat}, ${C.ubicacion.lng}` : ""}" placeholder="Si quedó mal ubicado: pegá acá las coordenadas del local (en Google Maps, mantené apretado el local y copiá los números)" aria-label="Coordenadas del local"></div>
@@ -785,6 +788,8 @@ function pintarMenu() {
   all("[data-cdel]").forEach((b) => (b.onclick = () => { carta.categorias.splice(b.dataset.cdel, 1); re(); }));
   $("nuevoEx").onclick = () => { carta.extras.push({ id: rid("extra"), nombre: "Nuevo extra", precio: 0, agotado: false }); re(); };
   all("[data-exdel]").forEach((b) => (b.onclick = () => { carta.extras.splice(b.dataset.exdel, 1); re(); }));
+  $("nuevoBarrio").onclick = () => { (carta.barrios = carta.barrios || []).push({ id: rid("b"), nombre: "Nuevo barrio", alias: "", zona: carta.zonas.at(-1)?.id || "" }); re(); };
+  all("[data-bdel]").forEach((b) => (b.onclick = () => { carta.barrios.splice(b.dataset.bdel, 1); re(); }));
   $("nuevaZona").onclick = () => { carta.zonas.push({ id: rid("z"), nombre: "Nueva zona", precio: 0, hastaKm: 0 }); re(); };
   // Ubicación del local y probador de direcciones (usa lo que ya está guardado)
   fetch("/api/envio?origen=1", { headers: {} }).then((r) => r.json()).then((o) => {
@@ -800,10 +805,10 @@ function pintarMenu() {
     const d = $("probarDir").value.trim(), out = $("probarRes"); if (!d) return;
     out.hidden = false; out.textContent = "Buscando…";
     try {
-      const r = await (await fetch("/api/envio?dir=" + encodeURIComponent(d))).json();
+      const r = await (await fetch("/api/envio?sug=1&dir=" + encodeURIComponent(d))).json();
       const km = (n) => String(n).replace(".", ",") + " km";
-      out.innerHTML = !r.encontrada ? `🔎 No se encontró en Luján. El cliente va a tener que elegir su zona a mano.`
-        : `📍 ${esc(r.texto)} · <b>${r.exacta ? "" : "≈ "}${km(r.km)}</b> → ${r.zona ? `<b>${esc(r.zona.nombre)}</b> (${money(r.zona.precio)})` : r.fuera ? `<b class="warnc">fuera de zona</b> (hasta ${km(r.maxKm)})` : "sin zona con km"}${r.exacta ? "" : " · ubicación aproximada"} <a href="${r.mapa}" target="_blank" rel="noopener">mapa ↗</a>`;
+      const l = (r.sugerencias || []).map((x) => x.tipo === "barrio" ? `🏘️ <b>${esc(x.texto)}</b> (barrio) → <b>${esc(x.zona.nombre)}</b> (${money(x.zona.precio)})` : `📍 ${esc(x.texto)} · <b>${x.exacta ? "" : "≈ "}${km(x.km)}</b> → ${x.zona ? `<b>${esc(x.zona.nombre)}</b> (${money(x.zona.precio)})` : `<b class="warnc">fuera de zona</b> (hasta ${km(r.maxKm)})`} <a href="https://www.google.com/maps/search/?api=1&query=${x.lat},${x.lng}" target="_blank" rel="noopener">mapa ↗</a>`);
+      out.innerHTML = l.length ? "El cliente ve estas opciones:<br>" + l.join("<br>") : `🔎 No se encontró en Luján. El cliente va a tener que elegir su zona a mano.`;
     } catch { out.textContent = "No se pudo buscar"; }
   };
   $("probar").onclick = probar; $("probarDir").onkeydown = (e) => { if (e.key === "Enter") probar(); };

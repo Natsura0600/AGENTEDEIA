@@ -3,6 +3,7 @@
 // Busca en: Google (si hay GOOGLE_MAPS_KEY) → Georef (API oficial de direcciones del Estado) → OpenStreetMap.
 import { redis } from "./redis.js";
 import { LOCAL } from "./menu.js";
+import { buscarBarrios, barrioDe } from "./barrios.js";
 
 // Caja que cubre todo el partido de Luján (Luján, Jáuregui, Open Door, Olivera, Torres, Carlos Keen, Cortínez)
 const CAJA = { latMin: -34.8, latMax: -34.35, lngMin: -59.45, lngMax: -58.9 };
@@ -139,4 +140,75 @@ export async function detectarZona(direccion, c, diag) {
     maxKm: zonasKm.at(-1)?.hastaKm || 0,
     origenAprox: !!origen.aprox,
   };
+}
+
+// ---------------- Sugerencias para que el cliente elija ----------------
+const leerZona = (km, zonasKm) => { const z = zonasKm.find((x) => km <= Number(x.hastaKm)); return z ? { id: z.id, nombre: z.nombre, precio: z.precio, hastaKm: z.hastaKm } : null; };
+const titulo = (t) => String(t || "").toLowerCase().replace(/(^|\s)\p{L}/gu, (c) => c.toUpperCase());
+
+async function listaGoogle({ calle, localidad }) {
+  const key = process.env.GOOGLE_MAPS_KEY;
+  if (!key) return [];
+  const q = new URLSearchParams({ address: `${calle}, ${localidad || "Luján"}, Buenos Aires, Argentina`, components: "country:AR", region: "ar", language: "es", bounds: `${CAJA.latMin},${CAJA.lngMin}|${CAJA.latMax},${CAJA.lngMax}`, key });
+  const j = await (await fetch(`https://maps.googleapis.com/maps/api/geocode/json?${q}`, { signal: conTiempo(4000) })).json();
+  return (j.results || []).map((x) => ({ lat: x.geometry.location.lat, lng: x.geometry.location.lng, texto: x.formatted_address.replace(/, Argentina$/, "").replace(/, Provincia de Buenos Aires/, ""), exacta: ["ROOFTOP", "RANGE_INTERPOLATED"].includes(x.geometry.location_type) && !x.partial_match, fuente: "google" }));
+}
+async function listaGeoref({ calle }) {
+  if (!/\d/.test(calle)) return [];
+  const q = new URLSearchParams({ direccion: calle, departamento: "Luján", provincia: "06", max: "6" });
+  const j = await (await fetch(`https://apis.datos.gob.ar/georef/api/direcciones?${q}`, { signal: conTiempo(4000) })).json();
+  return (j.direcciones || []).filter((d) => d.ubicacion?.lat != null).map((d) => {
+    const nombre = d.calle?.nombre ? titulo(d.calle.nombre.replace(/^\d+\s*-\s*/, "")) : calle;
+    const alt = d.altura?.valor ? ` ${d.altura.valor}` : "";
+    return { lat: d.ubicacion.lat, lng: d.ubicacion.lon, texto: `${nombre}${alt}, ${d.localidad_censal?.nombre || "Luján"}`, exacta: !!alt, fuente: "georef" };
+  });
+}
+async function listaOSM({ calle, localidad }) {
+  const q = new URLSearchParams({ format: "jsonv2", limit: "5", countrycodes: "ar", bounded: "1", addressdetails: "1", viewbox: `${CAJA.lngMin},${CAJA.latMax},${CAJA.lngMax},${CAJA.latMin}`, q: `${calle}, ${localidad || "Luján"}, Buenos Aires` });
+  const j = await (await fetch(`https://nominatim.openstreetmap.org/search?${q}`, { signal: conTiempo(4000), headers: { "User-Agent": "FlamaPedidos/1.0 (+https://flama-demo.vercel.app)", "Accept-Language": "es" } })).json();
+  return (j || []).map((x) => {
+    const a = x.address || {}, road = a.road ? a.road.replace(/^\d+\s*-\s*/, "") : x.name;
+    return { lat: Number(x.lat), lng: Number(x.lon), texto: [road ? `${road}${a.house_number ? " " + a.house_number : ""}` : null, a.city || a.town || a.village || a.suburb || "Luján"].filter(Boolean).join(", "), exacta: !!a.house_number, fuente: "osm" };
+  });
+}
+
+// Lo que escribió el cliente → opciones para elegir: barrios privados (lista propia) y direcciones (Google / Georef / OSM).
+export async function sugerir(direccion, c) {
+  const zonasKm = (c.zonas || []).filter((z) => Number(z.hastaKm) > 0).sort((a, b) => a.hastaKm - b.hastaKm);
+  const out = [];
+  for (const b of buscarBarrios(direccion, c.barrios, 4)) {
+    const z = (c.zonas || []).find((x) => x.id === b.zona);
+    if (z) out.push({ tipo: "barrio", id: b.id, texto: b.nombre, zona: { id: z.id, nombre: z.nombre, precio: z.precio } });
+  }
+  const d = limpiarDireccion(direccion);
+  if (d.calle.length >= 3 && /\d/.test(d.calle) && out.length < 4) {
+    const ck = `flama:sug:${sinTilde(d.calle + " " + (d.localidad || "")).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 90)}`;
+    let calles = null;
+    try { const v = await redis.get(ck); if (v) calles = JSON.parse(v); } catch {}
+    if (!calles) {
+      const rs = await Promise.allSettled([listaGoogle(d), listaGeoref(d), listaOSM(d)]);
+      const todos = rs.flatMap((r) => (r.status === "fulfilled" ? r.value : [])).filter(dentro);
+      if (d.localidad) { const q = sinTilde(d.localidad); const c2 = todos.filter((x) => sinTilde(x.texto).includes(q) || (CENTROS[d.localidad] && distanciaKm({ lat: CENTROS[d.localidad][0], lng: CENTROS[d.localidad][1] }, x) < 3)); if (c2.length) todos.splice(0, todos.length, ...c2); }
+      calles = [];
+      for (const x of todos.sort((a, b) => Number(b.exacta) - Number(a.exacta))) {
+        if (calles.some((y) => sinTilde(y.texto) === sinTilde(x.texto) || distanciaKm(y, x) < 0.06)) continue;
+        calles.push(x);
+        if (calles.length >= 4) break;
+      }
+      await redis.set(ck, JSON.stringify(calles), { ex: calles.length ? 60 * 60 * 24 : 60 * 60 }).catch(() => {});
+    }
+    const origen = calles.length ? await origenLocal(c) : null;
+    for (const x of calles) {
+      const km = Math.round(distanciaKm(origen, x) * 10) / 10, zona = leerZona(km, zonasKm);
+      out.push({ tipo: "calle", texto: x.texto, km, exacta: x.exacta, zona, fuera: !zona && zonasKm.length > 0, lat: x.lat, lng: x.lng, fuente: x.fuente });
+    }
+  }
+  return { sugerencias: out.slice(0, 6), maxKm: zonasKm.at(-1)?.hastaKm || 0 };
+}
+
+// ¿La dirección con la que se hace el pedido nombra un barrio privado? Entonces vale la zona que el dueño le asignó.
+export function zonaPorBarrio(direccion, c) {
+  const b = barrioDe(direccion, c.barrios);
+  const z = b && (c.zonas || []).find((x) => x.id === b.zona);
+  return z ? { barrio: b.nombre, zona: { id: z.id, nombre: z.nombre, precio: z.precio } } : null;
 }

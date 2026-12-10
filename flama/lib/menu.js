@@ -1,3 +1,4 @@
+import { BARRIOS_BASE, slugBarrio } from "./barrios.js";
 import { redis } from "./redis.js";
 
 // Datos del local (horarios, alias, demoras).
@@ -51,7 +52,9 @@ export function cartaBase() {
       { id: "centro", nombre: "Centro (hasta 15 cuadras)", precio: 1500, hastaKm: 1.5 },
       { id: "cercana", nombre: "Barrios cercanos (San Jorge, Padre Varela, Lanusse, El Quinto)", precio: 2500, hastaKm: 4 },
       { id: "lejana", nombre: "Barrios alejados (Jáuregui, Open Door, Olivera, Pueblo Nuevo)", precio: 4000, hastaKm: 12 },
+      { id: "privados", nombre: "Barrios privados y countries", precio: 5000, hastaKm: 0 },
     ],
+    barrios: BARRIOS_BASE.map((b) => ({ id: slugBarrio(b.nombre), ...b, zona: "privados" })),
     ubicacion: null, // { lat, lng } del local; si falta, se calcula con la dirección
     envioV: 1,
   };
@@ -93,7 +96,9 @@ export function normalizar(c) {
   const conKm = zonas.filter((z) => z.hastaKm).sort((a, b) => a.hastaKm - b.hastaKm);
   for (let i = 1; i < conKm.length; i++) if (conKm[i].hastaKm === conKm[i - 1].hastaKm) throw new Error(`Dos zonas tienen el mismo "hasta km" (${conKm[i].hastaKm} km)`);
   const u = c.ubicacion, ubicacion = u && Number(u.lat) < -34.3 && Number(u.lat) > -34.85 && Number(u.lng) < -58.85 && Number(u.lng) > -59.5 ? { lat: Number(u.lat), lng: Number(u.lng) } : null;
-  return { categorias, productos, extras, zonas, ubicacion, envioV: 1 };
+  const bids = new Set();
+  const barrios = (c.barrios || []).map((b) => ({ id: b.id && !bids.has(b.id) ? (bids.add(b.id), b.id) : unico(b.nombre || "barrio", bids), nombre: txt(b.nombre, 60), alias: txt(b.alias, 120), zona: zonas.some((z) => z.id === b.zona) ? b.zona : (zonas.at(-1)?.id || "") })).filter((b) => b.nombre);
+  return { categorias, productos, extras, zonas, barrios, ubicacion, envioV: 1 };
 }
 
 // ---------------- Leer y guardar la carta ----------------
@@ -122,6 +127,13 @@ export async function getMenu(fresh = false) {
     const base = Object.fromEntries(cartaBase().zonas.map((z) => [z.id, z.hastaKm]));
     for (const z of c.zonas || []) if (z.hastaKm === undefined) z.hastaKm = base[z.id] || 0;
     c.ubicacion = c.ubicacion || null; c.envioV = 1;
+    await redis.set("flama:carta", JSON.stringify(c));
+  }
+  // Cartas guardadas antes de los barrios privados: se les suma la zona y la lista de siempre
+  if (!Array.isArray(c.barrios)) {
+    const base = cartaBase();
+    if (!(c.zonas || []).some((z) => z.id === "privados")) (c.zonas = c.zonas || []).push(base.zonas.find((z) => z.id === "privados"));
+    c.barrios = base.barrios;
     await redis.set("flama:carta", JSON.stringify(c));
   }
   cache = { t: Date.now(), c };

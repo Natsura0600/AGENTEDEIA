@@ -5,7 +5,7 @@ import { conRegistro, registrarError } from "../lib/errores.js";
 import { randomBytes } from "node:crypto";
 import { esBot } from "../lib/bots.js";
 import { getMenu, calcular, abierto, LOCAL } from "../lib/menu.js";
-import { detectarZona } from "../lib/geo.js";
+import { detectarZona, zonaPorBarrio } from "../lib/geo.js";
 import { nextId, saveOrder, jornada } from "../lib/orders.js";
 import { sincronizarStock } from "../lib/stock.js";
 import { mpActivo, crearPreferencia } from "../lib/mp.js";
@@ -33,9 +33,13 @@ async function handler(req, res) {
   const direccion = String(i.direccion || "").trim().slice(0, 160);
   if (i.entrega === "envio") {
     if (direccion.length < 4) return fail(res, 400, "Falta la dirección");
-    try { geo = await detectarZona(direccion, menu); } catch (e) { console.warn("geo", e.message); }
-    if (geo?.encontrada && geo.fuera) return fail(res, 400, `Esa dirección queda a ${String(geo.km).replace(".", ",")} km del local y el delivery llega hasta ${String(geo.maxKm).replace(".", ",")} km. Podés retirar en ${LOCAL.direccion}.`);
-    if (geo?.encontrada && geo.zona) { zona = geo.zona.id; zonaAConfirmar = !geo.exacta; }
+    const priv = zonaPorBarrio(direccion, menu); // barrio privado: la zona la fijó el dueño
+    if (priv) zona = priv.zona.id;
+    else try { geo = await detectarZona(direccion, menu); } catch (e) { console.warn("geo", e.message); }
+    if (zona) { /* barrio privado */ }
+    else if (geo?.encontrada && geo.fuera) return fail(res, 400, `Esa dirección queda a ${String(geo.km).replace(".", ",")} km del local y el delivery llega hasta ${String(geo.maxKm).replace(".", ",")} km. Podés retirar en ${LOCAL.direccion}.`);
+    if (zona) {}
+    else if (geo?.encontrada && geo.zona) { zona = geo.zona.id; zonaAConfirmar = !geo.exacta; }
     else if (i.zona && menu.zonas.some((z) => z.id === i.zona)) { zona = i.zona; zonaAConfirmar = true; }
     else return fail(res, 400, "No encontramos esa dirección. Revisá calle y número o elegí tu zona.");
   }
