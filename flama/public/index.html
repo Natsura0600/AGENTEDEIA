@@ -568,8 +568,6 @@ body.lock{overflow:hidden}
   .pr{grid-template-columns:88px 1fr;gap:4px 14px}.pr .pic{width:88px;height:88px}
 }
 @media (prefers-reduced-motion:reduce){.hero,.hero h1 .ln,.hero p,.hero .row,.pr{animation:none!important}.reveal.l,.reveal.r,.info.reveal>div{opacity:1;transform:none}.head::after{width:72px;transition:none}}
-#menu.sec{padding-top:calc(var(--nav) + 56px)}
-nav::before{background:#0c0b0a}
 </style>
 <link rel="canonical" href="https://flama-demo.vercel.app/">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Restaurant", "name": "Flama Birra & Burgers", "url": "https://flama-demo.vercel.app/", "image": "https://flama-demo.vercel.app/img/og.jpg", "logo": "https://flama-demo.vercel.app/img/logo-round.webp", "telephone": "+54 9 11 3251-3683", "servesCuisine": ["Hamburguesas", "Cerveza"], "priceRange": "$$", "menu": "https://flama-demo.vercel.app/#menu", "acceptsReservations": false, "address": {"@type": "PostalAddress", "streetAddress": "Bartolomé Mitre 670", "addressLocality": "Luján", "addressRegion": "Buenos Aires", "addressCountry": "AR"}, "geo": {"@type": "GeoCoordinates", "latitude": -34.5675, "longitude": -59.1134}, "openingHoursSpecification": [{"@type": "OpeningHoursSpecification", "dayOfWeek": ["Tuesday", "Wednesday", "Thursday", "Sunday"], "opens": "19:30", "closes": "00:00"}, {"@type": "OpeningHoursSpecification", "dayOfWeek": ["Friday", "Saturday"], "opens": "19:30", "closes": "01:00"}], "sameAs": ["https://instagram.com/flama_birra_burgers"]}</script>
@@ -577,10 +575,17 @@ nav::before{background:#0c0b0a}
 </head>
 <body>
 <nav id="nav">
-<a class="brand" href="#menu" aria-label="Flama inicio"><img src="/img/logo-round.webp" alt="" width="42" height="42"><b>FLAMA</b></a>
+<a class="brand" href="#top" aria-label="Flama inicio"><img src="/img/logo-round.webp" alt="" width="42" height="42"><b>FLAMA</b></a>
 <div class="links"><a class="l" href="#menu">Carta</a><a class="l" href="#local">Nosotros</a><a class="l" href="#info">Horarios</a><a class="btn" href="#menu">Pedí ahora <span class="ar">→</span></a></div>
 </nav>
 
+<header class="hero" id="top">
+<div class="hero-txt">
+<h1 class="display"><span class="ln">Birra y</span><br><em class="ln">burgers.</em></h1>
+<p>Hamburguesas smash y birra fría en el centro de Luján. Pedí online y retirás o te lo llevamos.</p>
+<div class="row"><a class="btn" href="#menu">Ver la carta y pedir <span class="ar">→</span></a><a class="btn ghost" href="#info">Horarios y ubicación <span class="ar">→</span></a></div>
+</div>
+</header>
 
 
 <section class="sec" id="menu">
@@ -834,9 +839,10 @@ function pintarExtrasNota() {
 const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: .12 });
 function observe() { document.querySelectorAll(".reveal:not(.in)").forEach((el, i) => { el.style.transitionDelay = (el.classList.contains("item") || el.classList.contains("ritem") ? i % 6 * 60 : 0) + "ms"; io.observe(el); }); }
 
-
+const heroEl = document.getElementById("top"), quieto = matchMedia("(prefers-reduced-motion: reduce)").matches;
 addEventListener("scroll", () => {
   $("nav").classList.toggle("solid", scrollY > 40);
+  if (!quieto && scrollY < innerHeight) heroEl.style.backgroundPosition = "48% " + (50 + scrollY / innerHeight * 14) + "%";
 }, { passive: true });
 
 $("zona").innerHTML = `<option value="">Elegí tu zona</option>` + ZONAS.map(([id, n, p]) => `<option value="${esc(id)}">${esc(n)} · ${money(p)}</option>`).join("");
