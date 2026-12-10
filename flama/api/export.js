@@ -9,18 +9,18 @@ export default async function handler(req, res) {
     : new Date().toLocaleDateString("en-CA", { timeZone: "America/Argentina/Buenos_Aires" }).slice(0, 7);
   if (req.query.tipo === "horas") return horas(res, mes);
   const dias = await cajaMes(mes);
-  const rows = [["Fecha", "Pedidos", "Retiro", "Delivery", "Mostrador", "Cancelados", "Envíos cobrados", "Efectivo", "Transferencia", "Tarjeta", "Total caja", "Ticket promedio", "Más vendido"]];
-  const tot = { pedidos: 0, retiro: 0, delivery: 0, mostrador: 0, cancelados: 0, envios: 0, efectivo: 0, transferencia: 0, tarjeta: 0, ventas: 0 };
+  const rows = [["Fecha", "Pedidos", "Retiro", "Delivery", "Mostrador", "Cancelados", "Envíos cobrados", "Efectivo", "Transferencia", "Tarjeta", "Mercado Pago", "Demo (sin cobro)", "Total caja", "Ticket promedio", "Más vendido"]];
+  const tot = { pedidos: 0, retiro: 0, delivery: 0, mostrador: 0, cancelados: 0, envios: 0, efectivo: 0, transferencia: 0, tarjeta: 0, mercadopago: 0, demo: 0, ventas: 0 };
   for (const d of dias) {
     if (!d.pedidos && !d.cancelados) continue;
     const top = Object.entries(d.productos || {}).sort((a, b) => b[1] - a[1])[0];
     const pp = d.porPago || {};
-    rows.push([d.fecha.split("-").reverse().join("/"), d.pedidos, d.retiro, d.delivery, d.mostrador || 0, d.cancelados, d.envios, pp.efectivo || 0, pp.transferencia || 0, pp.tarjeta || 0, d.ventas, d.pedidos ? Math.round(d.ventas / d.pedidos) : 0, top ? `${top[0]} (${top[1]})` : ""]);
+    rows.push([d.fecha.split("-").reverse().join("/"), d.pedidos, d.retiro, d.delivery, d.mostrador || 0, d.cancelados, d.envios, pp.efectivo || 0, pp.transferencia || 0, pp.tarjeta || 0, pp.mercadopago || 0, pp.demo || 0, d.ventas, d.pedidos ? Math.round(d.ventas / d.pedidos) : 0, top ? `${top[0]} (${top[1]})` : ""]);
     for (const k of ["pedidos", "retiro", "delivery", "mostrador", "cancelados", "envios", "ventas"]) tot[k] += d[k] || 0;
-    for (const k of ["efectivo", "transferencia", "tarjeta"]) tot[k] += pp[k] || 0;
+    for (const k of ["efectivo", "transferencia", "tarjeta", "mercadopago", "demo"]) tot[k] += pp[k] || 0;
   }
   rows.push([]);
-  rows.push(["TOTAL MES", tot.pedidos, tot.retiro, tot.delivery, tot.mostrador, tot.cancelados, tot.envios, tot.efectivo, tot.transferencia, tot.tarjeta, tot.ventas, tot.pedidos ? Math.round(tot.ventas / tot.pedidos) : 0, ""]);
+  rows.push(["TOTAL MES", tot.pedidos, tot.retiro, tot.delivery, tot.mostrador, tot.cancelados, tot.envios, tot.efectivo, tot.transferencia, tot.tarjeta, tot.mercadopago, tot.demo, tot.ventas, tot.pedidos ? Math.round(tot.ventas / tot.pedidos) : 0, ""]);
   res.setHeader("Content-Type", "text/csv; charset=utf-8");
   res.setHeader("Content-Disposition", `attachment; filename="flama-caja-${mes}.csv"`);
   res.send(csv(rows));

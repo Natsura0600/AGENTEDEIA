@@ -15,7 +15,7 @@ export default async function handler(req, res) {
     res.setHeader("X-Robots-Tag", "noindex");
     return o ? res.json(o) : res.status(404).json({ error: "Este pedido ya no está disponible" });
   }
-  const [v, off] = await redis.mget("flama:ver", "flama:bot_off");
+  const v = await redis.get("flama:ver");
   res.setHeader("Cache-Control", "public, max-age=0, s-maxage=5");
-  res.json({ v: String(v || 0), bot: off !== "1" });
+  res.json({ v: String(v || 0) });
 }

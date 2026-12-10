@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#0c0b0a">
+<meta name="theme-color" content="#0a0908">
 <title>Panel del dueño · Flama</title>
 <link rel="icon" type="image/png" href="/img/favicon.png">
 <link rel="preload" href="/fonts/anton.woff2" as="font" type="font/woff2" crossorigin>
@@ -181,6 +181,141 @@ main{max-width:1320px;padding-top:28px}
 @media(max-width:760px){.breakdown{grid-template-columns:1fr}.tabs button{padding-inline:10px}.kpi{padding:12px 10px}.kpi b{font-size:clamp(20px,5vw,29px)}}
 .tbl{width:100%;border-collapse:collapse}.card:has(>.tbl){overflow-x:auto}.tbl th,.tbl td{padding:9px 8px;border-bottom:1px solid #2c2824;text-align:left;font-size:14px}.tbl th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#9b948a}
 #unuevo label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:800;color:#9b948a}#unuevo input,#unuevo select{background:#0c0b0a;color:#f4efe6;border:1.5px solid #2c2824;padding:10px;font:inherit;font-size:16px}
+/* ====== LIQUID GLASS ====== */
+:root{--glass:linear-gradient(150deg,#ffffff24 0%,#ffffff0d 45%,#ffffff08 100%);--glass-edge:#ffffff2e;--amber:#ffb629;--ember:#ff6a2b;--rad:22px;--ease:cubic-bezier(.2,.8,.2,1)}
+html{background:#0a0908}
+body{background:
+ radial-gradient(55vmax 45vmax at 6% -8%,#ff6a2b66,transparent 62%),
+ radial-gradient(50vmax 42vmax at 104% 14%,#ffb62955,transparent 62%),
+ radial-gradient(45vmax 45vmax at 70% 108%,#3a7bff40,transparent 62%),
+ radial-gradient(40vmax 40vmax at 0% 70%,#b0306a33,transparent 62%),
+ #0a0908;
+ background-attachment:fixed;min-height:100vh}
+.glass,.card,.kpi,.scroll,.ing,.pcard,.alert,.links .card,dialog,.login form{
+ background:var(--glass);border:1px solid var(--glass-edge);border-radius:var(--rad);
+ -webkit-backdrop-filter:blur(26px) saturate(170%);backdrop-filter:blur(26px) saturate(170%);
+ box-shadow:inset 0 1px 0 #ffffff40,inset 0 -1px 0 #ffffff0a,0 14px 44px #00000052}
+.pcard,.ing{border-top-color:var(--glass-edge)}
+.ing{border-top:1px solid var(--glass-edge);position:relative}
+.ing::after{content:"";position:absolute;left:18px;right:18px;top:0;height:3px;border-radius:0 0 4px 4px;background:var(--ok)}
+.ing.warn::after{background:var(--warn)}.ing.bad::after{background:var(--bad)}
+.pcard{border-left:1px solid var(--glass-edge)}
+.pcard.est-agotado{box-shadow:inset 3px 0 0 var(--bad),inset 0 1px 0 #ffffff40,0 14px 44px #00000052}
+.pcard.est-oculto{box-shadow:inset 3px 0 0 var(--mut),inset 0 1px 0 #ffffff40,0 14px 44px #00000052}
+.pcard:not(.est-agotado):not(.est-oculto){box-shadow:inset 3px 0 0 var(--ok),inset 0 1px 0 #ffffff40,0 14px 44px #00000052}
+.alert{background:linear-gradient(150deg,#ff5a4733,#ff5a470f);border-color:#ff5a4766}
+dialog::backdrop{background:#000a;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+dialog{border-color:var(--glass-edge);background:linear-gradient(150deg,#2a2622ee,#1a1816ee)}
+.login{background:radial-gradient(60vmax 50vmax at 20% 0,#ff6a2b40,transparent 60%),radial-gradient(50vmax 50vmax at 90% 100%,#ffb62930,transparent 60%),#0a0908}
+.login form{border-top:1px solid var(--glass-edge);padding:30px 26px;box-shadow:inset 0 1px 0 #ffffff40,0 30px 80px #000a}
+.login input{background:#00000055;border:1px solid var(--glass-edge);border-radius:14px}
+.login button{border-radius:14px;background:linear-gradient(160deg,#ffd45a,#ffb629);box-shadow:0 8px 24px #ffb62940,inset 0 1px 0 #fff9}
+
+/* barra superior flotante */
+header{position:sticky;top:10px;z-index:30;margin:10px auto 0;max-width:1320px;width:calc(100% - 24px);border:1px solid var(--glass-edge);border-radius:26px;
+ background:linear-gradient(150deg,#ffffff26,#ffffff0b);-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);
+ box-shadow:inset 0 1px 0 #ffffff55,0 18px 50px #0008}
+.top,.tabs{max-width:none;margin:0}
+.top{padding:10px 18px 4px;min-height:0}
+.brand img{box-shadow:0 0 0 2px #ffffff30,0 6px 18px #ffb62940}
+.tabs{padding:4px 12px 12px;gap:4px}
+.tabs button{border:1px solid transparent;border-radius:999px;color:#ffffffb0;font-weight:800;padding:9px 16px;transition:background .25s var(--ease),color .25s,transform .25s var(--ease)}
+.tabs button:hover{background:#ffffff14;color:#fff}
+.tabs button[aria-selected="true"]{background:linear-gradient(160deg,#ffd45a,#ffae1f);color:#1b1305;border-color:#fff6;box-shadow:inset 0 1px 0 #fff9,0 6px 20px #ffb62940}
+main{padding-top:26px}
+
+/* botones y campos */
+.btn{background:linear-gradient(160deg,#ffffff26,#ffffff0d);border:1px solid var(--glass-edge);border-radius:999px;box-shadow:inset 0 1px 0 #ffffff40;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);transition:transform .2s var(--ease),background .2s,box-shadow .2s}
+.btn:hover{border-color:#ffffff55;background:linear-gradient(160deg,#ffffff38,#ffffff14);transform:translateY(-1px)}
+.btn:active{transform:translateY(0) scale(.98)}
+.btn.y{background:linear-gradient(160deg,#ffd45a,#ffae1f);color:#1b1305;border-color:#fff6;box-shadow:inset 0 1px 0 #fff9,0 8px 24px #ffb62938}
+.btn.g{background:linear-gradient(160deg,#7cf0a0,#38c46a);color:#052512;border-color:#fff5}
+.btn.r{color:#ff8a7a}
+input,select,.pf textarea{background:#00000040;border:1px solid #ffffff26;border-radius:14px;box-shadow:inset 0 2px 6px #0006}
+input:focus,select:focus,.pf textarea:focus{border-color:var(--amber);box-shadow:0 0 0 3px #ffb62933,inset 0 2px 6px #0006}
+.tog,.tog3{border:1px solid #ffffff26;border-radius:999px;overflow:hidden;background:#00000030}
+.chip{background:#ffffff14;border:1px solid #ffffff22;border-radius:999px}
+.tbl th,.tbl td,th,td{border-color:#ffffff14}
+.scroll{overflow:auto}
+.toast{border-radius:999px;background:#fffffff2;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.savebar{background:#0a0908c0;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-top:1px solid #ffffff1f}
+.meter,.track{border-radius:999px;overflow:hidden}.meter i{border-radius:999px}
+
+/* tipografía de datos */
+h2{font:800 26px Archivo,system-ui,sans-serif;letter-spacing:-.02em;text-transform:none}
+.dim{color:#ffffff8f}
+.summary-head{align-items:flex-end;margin-bottom:20px}
+.summary-head h1{font:800 clamp(34px,4.4vw,52px)/1.02 Archivo,system-ui,sans-serif;letter-spacing:-.03em;text-transform:none;margin:4px 0 0}
+.pad{padding:20px 22px}
+.glass h3{margin:0 0 14px;font-size:15px;font-weight:800;letter-spacing:.01em;color:#fff}
+.vacio{color:#ffffff80;font-size:14px;margin:6px 0}
+
+/* caja: tarjeta principal + chicas */
+.hero{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:14px}
+.hero-main{padding:24px;position:relative;overflow:hidden;background:linear-gradient(150deg,#ffb62957,#ff6a2b26 55%,#ffffff0a)}
+.hero-main::before{content:"";position:absolute;width:260px;height:260px;right:-70px;top:-90px;background:radial-gradient(circle,#ffffff3a,transparent 65%);pointer-events:none}
+.big{display:block;font:800 clamp(38px,5.2vw,64px)/1 Archivo,system-ui,sans-serif;letter-spacing:-.04em;font-variant-numeric:tabular-nums;margin:8px 0 4px;color:#fff;text-shadow:0 4px 30px #ff6a2b55}
+.sub{margin:0 0 16px;color:#ffffffc8;font-weight:700;font-size:14px}
+.split{display:flex;height:10px;border-radius:999px;overflow:hidden;background:#00000040;gap:2px}
+.split i{display:block;height:100%}.s1{background:linear-gradient(90deg,#ffd45a,#ffae1f)}.s2{background:linear-gradient(90deg,#8fd0ff,#4c9bff)}
+.legend{display:flex;gap:18px;flex-wrap:wrap;margin-top:10px;font-size:13px;color:#ffffffc0;font-weight:700}
+.legend b{margin-left:6px;color:#fff;font-variant-numeric:tabular-nums}.legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px}.d1{background:#ffc02b}.d2{background:#5aa6ff}
+.mini{padding:18px 18px 16px;display:flex;flex-direction:column;gap:6px}
+.mini b{font:800 clamp(24px,2.6vw,34px)/1.05 Archivo,system-ui,sans-serif;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.mini small{color:#ffffff99;font-size:12.5px;line-height:1.4}
+.mini.warn{background:linear-gradient(150deg,#ff9f1c33,#ff9f1c0c)}.mini.warn b{color:#ffc46b}
+.mini.bad{background:linear-gradient(150deg,#ff5a4733,#ff5a470c)}.mini.bad b{color:#ff9b8e}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.pay{display:grid;grid-template-columns:34px 1fr auto;gap:12px;align-items:center;margin-bottom:14px}
+.pay .ic{width:34px;height:34px;border-radius:12px;display:grid;place-items:center;background:#ffffff14;border:1px solid #ffffff1f;font-size:16px}
+.pay .pt{display:flex;justify-content:space-between;gap:10px;font-size:14px;margin-bottom:6px}
+.pay .pt b{font-weight:800}.pay .pt .mono{font-size:13px;letter-spacing:0;color:#fff;font-variant-numeric:tabular-nums}
+.pay .pc{font-size:12px;color:#ffffff8c;font-weight:800;min-width:34px;text-align:right}
+.track{height:8px;background:#00000040}.track i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#ffd45a,#ff8a1f);box-shadow:0 0 14px #ffb62960}
+.efvo{margin-top:6px;padding:14px 16px;border-radius:16px;background:linear-gradient(150deg,#5ad67d26,#5ad67d0d);border:1px solid #5ad67d55;display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center}
+.efvo span{font-weight:800;font-size:14px}.efvo b{font:800 24px Archivo,system-ui,sans-serif;letter-spacing:-.02em;color:#8ff0ac;font-variant-numeric:tabular-nums}.efvo small{grid-column:1/-1;color:#ffffff90;font-size:12px}
+.hours{display:flex;align-items:flex-end;gap:8px;height:96px}
+.hours div{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:5px}
+.hours i{display:block;width:100%;border-radius:8px 8px 3px 3px;background:linear-gradient(180deg,#ffd45a,#ff7a1f);box-shadow:0 0 14px #ff8a1f55}.hours i.z{background:#ffffff1f;box-shadow:none}
+.hours span{font:700 10px "JetBrains Mono",monospace;color:#ffffff8a}
+.tw{overflow-x:auto}
+.mov{width:100%;border-collapse:collapse;font-size:14px}
+.mov th{padding:10px 10px;border-bottom:1px solid #ffffff1f;color:#ffffff8c}
+.mov td{padding:11px 10px;border-bottom:1px solid #ffffff10;white-space:nowrap}
+.mov .r{text-align:right}.mov tbody tr:hover{background:#ffffff0a}.mov small{color:#ffffff80}
+.mov tr.cx td{opacity:.55;text-decoration:line-through}.mov tr.cx td:nth-child(6){text-decoration:none}
+.mov tfoot td{padding:14px 10px;border-top:1px solid #ffffff33;border-bottom:0;font-weight:800}.mov tfoot b{font:800 18px Archivo,sans-serif;color:#ffd45a}
+.okc{color:#8ff0ac}
+.est{display:inline-block;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:800;border:1px solid #ffffff22;background:#ffffff14}
+.est.ok{background:#5ad67d26;border-color:#5ad67d66;color:#8ff0ac}.est.go{background:#5ab4ff22;border-color:#5ab4ff66;color:#a6d6ff}
+.est.wait{background:#ff9f1c26;border-color:#ff9f1c66;color:#ffc46b}.est.bad{background:#ff5a4726;border-color:#ff5a4766;color:#ff9b8e}
+.kpis.six{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
+.kpi{padding:16px 16px 14px;background:var(--glass)}
+.kpi b{font:800 clamp(20px,2.2vw,30px)/1.1 Archivo,system-ui,sans-serif;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.kpi small{color:#ffffff90}
+.chart{background:repeating-linear-gradient(to top,transparent 0,transparent 43px,#ffffff10 44px,#ffffff10 45px);border-bottom:1px solid #ffffff22}
+.bar i{background:linear-gradient(180deg,#ffd45a,#ff7a1f);border-radius:8px 8px 3px 3px;box-shadow:0 0 12px #ff8a1f44}.bar.cero i{background:#ffffff1c;box-shadow:none}
+.bar span{color:#ffffff8a}
+.toplist i{background:linear-gradient(90deg,#ffd45a,#ff8a1f);border-radius:999px;height:7px}
+.toplist div{font-size:14px}
+details.glass summary{cursor:pointer;font-weight:800;list-style:none;display:flex;align-items:center;gap:10px}
+details.glass summary::before{content:"▸";transition:transform .25s var(--ease);color:var(--amber)}details[open].glass summary::before{transform:rotate(90deg)}
+details.glass[open] summary{margin-bottom:12px}
+.month-head{padding-top:26px;border-top:1px solid #ffffff1f;margin-top:30px}
+.month-head input{border-radius:999px}
+
+/* otras pestañas */
+.ing .q{font-family:Archivo,system-ui,sans-serif;font-weight:800;letter-spacing:-.03em}
+.now span{border-radius:999px;background:#5ad67d22;border-color:#5ad67d66}
+.prod{border-bottom-color:#ffffff14}
+.big-tog{border-radius:var(--rad)}
+
+@media(max-width:1000px){.hero{grid-template-columns:1fr 1fr}.hero-main{grid-column:1/-1}.kpis.six{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:760px){.cols{grid-template-columns:1fr}.kpis.six{grid-template-columns:repeat(2,1fr)}header{top:6px;width:calc(100% - 12px);border-radius:22px}.pad{padding:16px}.hero-main{padding:20px}.mov{font-size:13px}}
+@media(max-width:520px){.hero{grid-template-columns:1fr}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.glass,.card,.kpi,.scroll,.ing,.pcard,.links .card,header{background:#1d1a17f2}}
+@media(prefers-reduced-transparency:reduce){.glass,.card,.kpi,.scroll,.ing,.pcard,.links .card,header,.btn{-webkit-backdrop-filter:none;backdrop-filter:none;background:#1d1a17}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 <script src="/js/botid.js" defer></script>
 </head>
@@ -283,40 +418,88 @@ function ask(title, fields, okLabel = "Guardar") {
 }
 
 // ---------- CAJA ----------
+const PAGOS = { efectivo: ["💵", "Efectivo"], transferencia: ["🏦", "Transferencia"], tarjeta: ["💳", "Tarjeta"], mercadopago: ["🟦", "Mercado Pago"], demo: ["🧪", "Demo (sin cobro real)"] };
+const ESTADO_TXT = { pago_pendiente: ["Esperando pago", "wait"], pago_a_verificar: ["Pago a verificar", "wait"], programado: ["Para más tarde", "go"], en_preparacion: ["En cocina", "go"], listo: ["Listo", "go"], en_camino: ["En camino", "go"], entregado: ["Entregado", "ok"], cancelado: ["Cancelado", "bad"] };
+const TIPO_TXT = (p) => p.canal === "mostrador" ? "🧾 Mostrador" : p.entrega === "envio" ? "🛵 Delivery" : "🏪 Retiro";
+const DIAS_ES = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
+const pct = (a, b) => (b ? Math.round((a / b) * 100) : 0);
+function filasPago(pp, total, mostrarCeros) {
+  const keys = Object.keys(PAGOS).filter((k) => mostrarCeros.includes(k) || (pp[k] || 0) > 0);
+  return keys.map((k) => `<div class="pay"><span class="ic">${PAGOS[k][0]}</span><div class="pb"><div class="pt"><b>${PAGOS[k][1]}</b><span class="mono">${money(pp[k] || 0)}</span></div><div class="track"><i style="width:${pct(pp[k] || 0, total)}%"></i></div></div><span class="pc">${pct(pp[k] || 0, total)}%</span></div>`).join("");
+}
 async function verResumen() {
   const d = await api("resumen", { mes: estado.mes });
   const h = d.hoy, pp = h.porPago || {};
+  const productosHoy = Math.max(0, h.ventas - h.envios);
   const totMes = d.dias.reduce((s, x) => s + x.ventas, 0), pedMes = d.dias.reduce((s, x) => s + x.pedidos, 0);
+  const envMes = d.dias.reduce((s, x) => s + x.envios, 0), canMes = d.dias.reduce((s, x) => s + x.cancelados, 0);
+  const ppMes = {}; for (const x of d.dias) for (const [k, v] of Object.entries(x.porPago || {})) ppMes[k] = (ppMes[k] || 0) + v;
+  const diasConVentas = d.dias.filter((x) => x.ventas > 0), mejor = diasConVentas.reduce((m, x) => (!m || x.ventas > m.ventas ? x : m), null);
   const max = Math.max(1, ...d.dias.map((x) => x.ventas));
   const topMax = Math.max(1, ...d.top.map((x) => x[1]));
+  const tipoMax = Math.max(1, h.retiro, h.delivery, h.mostrador || 0);
+  const horas = Array.from({ length: 24 }, (_, i) => (i + 18) % 24).slice(0, 10); // 18 a 03
+  const hMax = Math.max(1, ...horas.map((x) => d.porHora[x] || 0));
+  const hoy = new Date().toLocaleDateString("es-AR", { timeZone: TZ, weekday: "long", day: "numeric", month: "long" });
+  const entregados = d.pedidos.filter((p) => p.estado === "entregado");
   $("t-resumen").innerHTML = `
-  <div class="summary-head"><h1>Caja de hoy</h1><button type="button" class="btn" id="irStock">Ver stock bajo</button></div>
-  <div class="kpis">
-    <div class="kpi main"><span class="mono">Ventas cobradas</span><b>${money(h.ventas)}</b><small>${h.pedidos} pedidos entregados</small></div>
-    <div class="kpi"><span class="mono">Ticket promedio</span><b>${money(h.pedidos ? h.ventas / h.pedidos : 0)}</b></div>
-    <div class="kpi"><span class="mono">Envíos cobrados</span><b>${money(h.envios)}</b></div>
-    <div class="kpi"><span class="mono">Cancelados</span><b>${h.cancelados}</b></div>
+  <div class="summary-head"><div><span class="mono dim">${esc(hoy)}</span><h1>Caja de hoy</h1><p class="help" style="margin:6px 0 0">Un pedido entra a la caja cuando se marca <b>Entregado</b>. La jornada cierra a las 6 de la mañana, así entra todo lo de la noche.</p></div><button type="button" class="btn" id="irStock">📦 Ver stock bajo</button></div>
+
+  <div class="hero">
+    <div class="glass hero-main">
+      <span class="mono dim">Cobrado hoy</span>
+      <b class="big">${money(h.ventas)}</b>
+      <p class="sub">${h.pedidos} ${h.pedidos === 1 ? "pedido entregado" : "pedidos entregados"} · ticket promedio ${money(h.pedidos ? h.ventas / h.pedidos : 0)}</p>
+      <div class="split" role="img" aria-label="Productos ${money(productosHoy)}, envíos ${money(h.envios)}"><i class="s1" style="width:${h.ventas ? pct(productosHoy, h.ventas) : 100}%"></i><i class="s2" style="width:${h.ventas ? pct(h.envios, h.ventas) : 0}%"></i></div>
+      <div class="legend"><span><i class="d1"></i>Productos <b>${money(productosHoy)}</b></span><span><i class="d2"></i>Envíos <b>${money(h.envios)}</b></span></div>
+    </div>
+    <div class="glass mini"><span class="mono dim">En curso</span><b>${money(d.enCurso.monto)}</b><small>${d.enCurso.n} ${d.enCurso.n === 1 ? "pedido pagado que todavía no se entregó" : "pedidos pagados que todavía no se entregaron"}. Entran a la caja al entregarse.</small></div>
+    <div class="glass mini ${d.esperando.n ? "warn" : ""}"><span class="mono dim">Esperando pago</span><b>${money(d.esperando.monto)}</b><small>${d.esperando.n} ${d.esperando.n === 1 ? "pedido sin pagar o con pago a verificar" : "pedidos sin pagar o con pago a verificar"}. No es plata cobrada.</small></div>
+    <div class="glass mini ${d.cancelados.n ? "bad" : ""}"><span class="mono dim">Cancelados</span><b>${d.cancelados.n}</b><small>${money(d.cancelados.monto)} que no entraron a la caja.</small></div>
   </div>
-  <div class="breakdown"><section class="card"><h3>Medios de pago</h3><div class="chips">
-    <span class="chip">💵 Efectivo<b>${money(pp.efectivo)}</b></span><span class="chip">🏦 Transferencia<b>${money(pp.transferencia)}</b></span><span class="chip">💳 Tarjeta<b>${money(pp.tarjeta)}</b></span>
-  </div></section><section class="card"><h3>Tipos de pedido</h3><div class="chips">
-    <span class="chip">🏪 Retiro<b>${h.retiro}</b></span><span class="chip">🛵 Delivery<b>${h.delivery}</b></span><span class="chip">🧾 Mostrador<b>${h.mostrador || 0}</b></span>
-  </div></section></div>
+
+  <div class="cols">
+    <section class="glass pad"><h3>¿Cómo entró la plata?</h3>
+      ${filasPago(pp, h.ventas, ["efectivo", "transferencia", "tarjeta", "mercadopago"])}
+      <div class="efvo"><span>💵 Efectivo que tiene que haber en la caja</span><b>${money(pp.efectivo || 0)}</b><small>Sin contar el cambio con el que arrancó el turno. Para contrastar con el cajón al cierre.</small></div>
+    </section>
+    <section class="glass pad"><h3>¿Cómo pidieron?</h3>
+      ${[["🏪", "Retiro en el local", h.retiro], ["🛵", "Delivery", h.delivery], ["🧾", "Venta de mostrador", h.mostrador || 0]].map(([i, t, n]) => `<div class="pay"><span class="ic">${i}</span><div class="pb"><div class="pt"><b>${t}</b><span class="mono">${n}</span></div><div class="track"><i style="width:${pct(n, tipoMax)}%"></i></div></div></div>`).join("")}
+      <h3 style="margin-top:22px">Pedidos por hora</h3>
+      <div class="hours">${horas.map((x) => { const n = d.porHora[x] || 0; return `<div title="${x}:00 · ${n} pedidos"><i style="height:${Math.max(4, (n / hMax) * 100)}%" class="${n ? "" : "z"}"></i><span>${x}</span></div>`; }).join("")}</div>
+    </section>
+  </div>
+
+  <section class="glass pad" style="margin-top:14px"><h3>Movimientos de hoy <span class="mono dim" style="margin-left:8px">${d.pedidos.length} pedidos</span></h3>
+    <div class="tw"><table class="mov"><thead><tr><th>Hora</th><th>N°</th><th>Cliente</th><th>Tipo</th><th>Pago</th><th>Estado</th><th class="r">Total</th><th class="r">En caja</th></tr></thead><tbody>
+    ${d.pedidos.length ? d.pedidos.map((p) => { const e = ESTADO_TXT[p.estado] || [p.estado, "go"]; return `<tr class="${p.estado === "cancelado" ? "cx" : ""}"><td class="mono">${hora(p.t)}</td><td class="mono">#${esc(p.id)}</td><td>${esc(p.nombre || "—")}</td><td>${TIPO_TXT(p)}${p.envio ? `<small> · envío ${money(p.envio)}</small>` : ""}</td><td>${p.pago ? `${PAGOS[p.pago]?.[0] || ""} ${esc(PAGOS[p.pago]?.[1] || p.pago)}` : "—"}</td><td><span class="est ${e[1]}">${e[0]}</span></td><td class="r mono">${money(p.total)}</td><td class="r mono">${p.estado === "entregado" ? `<b class="okc">${money(p.total)}</b>` : "—"}</td></tr>`; }).join("") : `<tr><td colspan="8" class="vacio">Todavía no hay pedidos hoy.</td></tr>`}
+    </tbody>${d.pedidos.length ? `<tfoot><tr><td colspan="7" class="r">Total en caja (${entregados.length} entregados)</td><td class="r mono"><b>${money(entregados.reduce((s, p) => s + p.total, 0))}</b></td></tr></tfoot>` : ""}</table></div>
+  </section>
+
   <h2 class="month-head">Resumen mensual <input type="month" id="mesR" value="${d.mes}" aria-label="Mes"><span class="sp"></span>
     <button type="button" class="btn y" data-xls="mes=${d.mes}">⬇ Excel de caja</button><button type="button" class="btn" data-xls="tipo=horas&mes=${d.mes}">⬇ Excel de horas</button></h2>
-  <div class="kpis" style="grid-template-columns:repeat(3,1fr)">
-    <div class="kpi"><span class="mono">Ventas del mes</span><b>${money(totMes)}</b></div>
-    <div class="kpi"><span class="mono">Pedidos del mes</span><b>${pedMes}</b></div>
-    <div class="kpi"><span class="mono">Ticket promedio</span><b>${money(pedMes ? totMes / pedMes : 0)}</b></div>
+  <div class="kpis six">
+    <div class="glass kpi"><span class="mono dim">Ventas del mes</span><b>${money(totMes)}</b></div>
+    <div class="glass kpi"><span class="mono dim">Pedidos</span><b>${pedMes}</b></div>
+    <div class="glass kpi"><span class="mono dim">Ticket promedio</span><b>${money(pedMes ? totMes / pedMes : 0)}</b></div>
+    <div class="glass kpi"><span class="mono dim">Envíos cobrados</span><b>${money(envMes)}</b></div>
+    <div class="glass kpi"><span class="mono dim">Cancelados</span><b>${canMes}</b></div>
+    <div class="glass kpi"><span class="mono dim">Mejor día</span><b>${mejor ? money(mejor.ventas) : "—"}</b>${mejor ? `<small>${DIAS_ES[new Date(mejor.fecha + "T12:00:00").getDay()]} ${Number(mejor.fecha.slice(8))}</small>` : ""}</div>
   </div>
-  <div class="two" style="margin-top:14px">
-    <div class="card"><span class="mono" style="color:var(--mut)">Ventas por día</span>
+  <div class="cols" style="margin-top:14px">
+    <section class="glass pad"><h3>Ventas por día</h3>
       <div class="chart">${d.dias.map((x) => `<div class="bar ${x.ventas ? "" : "cero"}" title="${x.fecha.slice(8)}: ${money(x.ventas)} · ${x.pedidos} pedidos"><i style="height:${(x.ventas / max) * 100}%"></i><span>${Number(x.fecha.slice(8))}</span></div>`).join("")}</div>
-    </div>
-    <div class="card toplist"><span class="mono" style="color:var(--mut);display:block;margin-bottom:12px">Lo más vendido</span>
-      ${d.top.length ? d.top.map(([n, c]) => `<div><span>${esc(n)}</span><span class="mono">${c}</span><i style="width:${(c / topMax) * 100}%"></i></div>`).join("") : `<p style="color:var(--mut)">Todavía no hay ventas este mes.</p>`}
-    </div>
-  </div>`;
+    </section>
+    <section class="glass pad toplist"><h3>Lo más vendido</h3>
+      ${d.top.length ? d.top.map(([n, c]) => `<div><span>${esc(n)}</span><span class="mono">${c}</span><i style="width:${(c / topMax) * 100}%"></i></div>`).join("") : `<p class="vacio">Todavía no hay ventas este mes.</p>`}
+    </section>
+  </div>
+  <section class="glass pad" style="margin-top:14px"><h3>Medios de pago del mes</h3>${totMes ? filasPago(ppMes, totMes, ["efectivo", "transferencia", "tarjeta", "mercadopago"]) : `<p class="vacio">Todavía no hay ventas este mes.</p>`}</section>
+  <details class="glass pad" style="margin-top:14px"><summary>Día por día</summary>
+    <div class="tw"><table class="mov"><thead><tr><th>Fecha</th><th class="r">Pedidos</th><th class="r">Ventas</th><th class="r">Envíos</th><th class="r">Efectivo</th><th class="r">Transf.</th><th class="r">Tarjeta</th><th class="r">M. Pago</th><th class="r">Cancel.</th></tr></thead><tbody>
+    ${diasConVentas.length || d.dias.some((x) => x.cancelados) ? d.dias.filter((x) => x.pedidos || x.cancelados).map((x) => { const p = x.porPago || {}; return `<tr><td>${DIAS_ES[new Date(x.fecha + "T12:00:00").getDay()].slice(0, 3)} ${Number(x.fecha.slice(8))}</td><td class="r mono">${x.pedidos}</td><td class="r mono"><b>${money(x.ventas)}</b></td><td class="r mono">${money(x.envios)}</td><td class="r mono">${money(p.efectivo || 0)}</td><td class="r mono">${money(p.transferencia || 0)}</td><td class="r mono">${money(p.tarjeta || 0)}</td><td class="r mono">${money(p.mercadopago || 0)}</td><td class="r mono">${x.cancelados}</td></tr>`; }).join("") : `<tr><td colspan="9" class="vacio">Sin movimientos en el mes.</td></tr>`}
+    </tbody></table></div>
+  </details>`;
   $("irStock").onclick = () => abrir("stock");
   $("mesR").onchange = (e) => { estado.mes = e.target.value; verResumen(); };
 }
@@ -460,7 +643,7 @@ function pintarMenu() {
       <div class="pf">
         <div class="r"><input class="nm" data-b="productos.${i}.nombre" value="${esc(p.nombre)}" placeholder="Nombre del producto" aria-label="Nombre">
           <div class="tog3" role="group" aria-label="Estado">${[["disponible", "Disponible"], ["agotado", "Agotado"], ["oculto", "Oculto"]].map(([v, l]) => `<button type="button" data-estado="${i}" data-v="${v}" aria-pressed="${p.estado === v}">${l}</button>`).join("")}</div></div>
-        <textarea data-b="productos.${i}.desc" rows="2" placeholder="Ingredientes o descripción (se ve en la web y el bot la usa)" aria-label="Descripción">${esc(p.desc)}</textarea>
+        <textarea data-b="productos.${i}.desc" rows="2" placeholder="Ingredientes o descripción (se ve en la web)" aria-label="Descripción">${esc(p.desc)}</textarea>
         <div class="r">
           <label>Precio<select data-tipo="${i}">${opt("tamanos", "Simple y doble", p.tipo)}${opt("unico", "Precio único", p.tipo)}</select></label>
           ${p.tipo === "tamanos" ? `<label>Simple<input type="number" min="0" step="100" data-b="productos.${i}.simple" value="${p.simple || ""}"></label><label>Doble<input type="number" min="0" step="100" data-b="productos.${i}.doble" value="${p.doble || ""}"></label>`
@@ -547,7 +730,7 @@ function pintarMenu() {
     try {
       const r = await (await fetch("/api/envio?dir=" + encodeURIComponent(d))).json();
       const km = (n) => String(n).replace(".", ",") + " km";
-      out.innerHTML = !r.encontrada ? `🔎 No se encontró en Luján. El bot le va a pedir el barrio al cliente.`
+      out.innerHTML = !r.encontrada ? `🔎 No se encontró en Luján. El cliente va a tener que elegir su zona a mano.`
         : `📍 ${esc(r.texto)} · <b>${r.exacta ? "" : "≈ "}${km(r.km)}</b> → ${r.zona ? `<b>${esc(r.zona.nombre)}</b> (${money(r.zona.precio)})` : r.fuera ? `<b class="warnc">fuera de zona</b> (hasta ${km(r.maxKm)})` : "sin zona con km"}${r.exacta ? "" : " · ubicación aproximada"} <a href="${r.mapa}" target="_blank" rel="noopener">mapa ↗</a>`;
     } catch { out.textContent = "No se pudo buscar"; }
   };
@@ -569,16 +752,10 @@ async function verAjustes(d) {
   d = d || (await api("ajustes"));
   const base = location.origin;
   $("t-ajustes").innerHTML = `
-  <h2>Bot de pedidos</h2>
-  <div class="card big-tog"><div style="flex:1"><b style="font-size:17px">${d.botOn ? "🤖 El bot está prendido" : "⛔ El bot está apagado"}</b><p class="help" style="margin:6px 0 0">${d.botOn ? "Responde los mensajes, toma pedidos y verifica comprobantes." : "Los clientes reciben: “En un ratito te responde alguien del local”."}</p></div>
-  <button class="btn ${d.botOn ? "r" : "g"}" id="botT">${d.botOn ? "Apagar bot" : "Prender bot"}</button></div>
-  <h2>Avisos al cliente por WhatsApp</h2>
-  <p class="help">Cada aviso por WhatsApp se paga (después de los 1.000 gratis del mes). Dejá prendidos solo los que sirven.</p>
-  <div class="card avisos">${[["en_preparacion", "Pago confirmado / en preparación"], ["listo", "Listo para retirar"], ["en_camino", "Salió el delivery"], ["entregado", "Gracias al entregar"], ["cancelado", "Pedido cancelado"]].map(([k, t]) => `<label class="crow"><input type="checkbox" data-aviso="${k}" ${d.avisos?.[k] ? "checked" : ""}> ${t}</label>`).join("")}</div>
   <h2>Links del sistema</h2>
   <p class="help">Cada uno entra con su usuario y contraseña. En la tablet del local la sesión dura un mes; en el panel del dueño, una semana.</p>
   <div class="links">
-    <div class="card"><b>🌐 Web de pedidos (clientes)</b><p>La que va en la bio de Instagram y en WhatsApp.</p><code class="url">${base}</code><div class="acts"><a class="btn" href="/" target="_blank" rel="noopener">Abrir ↗</a><button class="btn" data-copy="${base}">Copiar link</button></div></div>
+    <div class="card"><b>🌐 Web de pedidos (clientes)</b><p>La que va en la bio de Instagram. Desde acá los clientes arman el pedido y siguen su estado.</p><code class="url">${base}</code><div class="acts"><a class="btn" href="/" target="_blank" rel="noopener">Abrir ↗</a><button class="btn" data-copy="${base}">Copiar link</button></div></div>
     <div class="card"><b>📋 Pedidos (empleados)</b><p>Pedidos del día, venta de mostrador y avisos de stock. No muestra la plata de la caja.</p><code class="url">${base}/pedidos</code><div class="acts"><a class="btn y" href="/pedidos" target="_blank" rel="noopener">Abrir ↗</a><button class="btn" data-copy="${base}/pedidos">Copiar link</button></div></div>
     <div class="card"><b>🕘 Fichar (tablet del local)</b><p>Cada empleado pone su PIN al entrar y al salir.</p><code class="url">${base}/fichar</code><div class="acts"><a class="btn y" href="/fichar" target="_blank" rel="noopener">Abrir ↗</a><button class="btn" data-copy="${base}/fichar">Copiar link</button></div></div>
     <div class="card"><b>👑 Panel del dueño</b><p>Este panel. Solo entran los usuarios con rol de dueño.</p><code class="url">${base}/dueno</code></div>
@@ -597,17 +774,12 @@ async function verAjustes(d) {
   <h2>Datos de prueba</h2>
   <div class="card big-tog"><p class="help" style="margin:0;flex:1">Borra todos los pedidos, la caja, el stock, el personal y los fichajes. Usalo solo para dejar la demo en cero.</p><button class="btn r" id="resetB">Borrar todo</button></div>`;
   $("t-ajustes").querySelectorAll("[data-copy]").forEach((b) => (b.onclick = async () => { try { await navigator.clipboard.writeText(b.dataset.copy); toast("Link copiado ✓"); } catch { prompt("Copiá este link:", b.dataset.copy); } }));
-  $("t-ajustes").querySelectorAll("[data-aviso]").forEach((c) => (c.onchange = async () => {
-    const a = Object.fromEntries([...$("t-ajustes").querySelectorAll("[data-aviso]")].map((x) => [x.dataset.aviso, x.checked]));
-    try { await post({ op: "avisos", avisos: a }); toast("Avisos guardados ✓"); } catch (e) { toast(e.message, 1); }
-  }));
   const usr = async (body, ok) => { try { await post({ op: "usuario", ...body }); toast(ok); verAjustes(); } catch (e) { toast(e.message, 1); } };
   $("t-ajustes").querySelectorAll("[data-uclave]").forEach((b) => (b.onclick = () => { const c = prompt(`Nueva contraseña para ${b.dataset.uclave} (mínimo 8 caracteres):`); if (c) usr({ accion: "clave", usuario: b.dataset.uclave, clave: c }, "Contraseña cambiada ✓"); }));
   $("t-ajustes").querySelectorAll("[data-ubaja]").forEach((b) => (b.onclick = () => { if (confirm(`¿Dar de baja a ${b.dataset.ubaja}? Se le cierra la sesión.`)) usr({ accion: "baja", usuario: b.dataset.ubaja }, "Usuario dado de baja"); }));
   $("t-ajustes").querySelectorAll("[data-ualta]").forEach((b) => (b.onclick = () => usr({ accion: "alta", usuario: b.dataset.ualta }, "Usuario reactivado ✓")));
   $("unuevo").onsubmit = (e) => { e.preventDefault(); const f = new FormData(e.target); usr({ accion: "crear", ...Object.fromEntries(f), usuario: String(f.get("usuario")).toLowerCase() }, "Usuario creado ✓"); };
   $("salirB").onclick = salir;
-  $("botT").onclick = async () => { try { await post({ op: "bot", on: !d.botOn }); verAjustes(); toast(d.botOn ? "Bot apagado" : "Bot prendido"); } catch (e) { toast(e.message, 1); } };
   $("resetB").onclick = async () => {
     if (!confirm("¿Seguro? Se borra TODO y no se puede deshacer.")) return;
     if (prompt('Escribí BORRAR para confirmar') !== "BORRAR") return;

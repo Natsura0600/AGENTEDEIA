@@ -288,18 +288,8 @@ input:focus,select:focus,textarea:focus{border-color:var(--y);outline:0}
 .demo{position:fixed;left:16px;bottom:16px;z-index:44;background:var(--k3);border:1px solid var(--line);color:var(--mut);padding:6px 10px}
 
 /* CHAT FLOTANTE */
-.wab{position:fixed;right:20px;bottom:20px;z-index:55;width:64px;height:64px;border-radius:50%;background:#25d366;border:0;display:grid;place-items:center;box-shadow:0 10px 30px #0009;transition:transform .2s}
-.wab:hover{transform:scale(1.08)}
-.wab svg{width:34px;height:34px}
-.wab .dot{position:absolute;top:2px;right:2px;width:18px;height:18px;border-radius:50%;background:var(--red);border:2px solid var(--k);animation:pulse 1.6s infinite}
 @keyframes pulse{50%{transform:scale(1.25)}}
-.wab .tip{position:absolute;right:76px;white-space:nowrap;background:var(--w);color:var(--k);font-weight:800;font-size:14px;padding:10px 14px;border-radius:14px 14px 2px 14px;box-shadow:0 8px 24px #0007;animation:fade .5s 2s both}
-.wab.open .tip,.wab.open .dot{display:none}
-.wawin{position:fixed;right:20px;bottom:96px;z-index:56;width:min(380px,calc(100vw - 24px));height:min(600px,calc(100svh - 120px));border-radius:18px;overflow:hidden;box-shadow:0 20px 60px #000c;transform-origin:bottom right;transform:scale(.6);opacity:0;pointer-events:none;transition:transform .3s cubic-bezier(.2,1.3,.4,1),opacity .2s}
-.wawin.open{transform:none;opacity:1;pointer-events:auto}
-.wawin iframe{width:100%;height:100%;border:0;background:#0b141a}
-@media(max-width:600px){.demo{display:none}.wab .tip{display:none}.wawin{right:12px;bottom:92px}.cartbtn{left:20px;transform:translate(0,200%);min-width:0;right:96px}.cartbtn.show{transform:none}.bump{animation:none}}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}.mk{background-size:100% 100%;color:var(--k)}}
+@media(max-width:600px){.demo{display:none}@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}.mk{background-size:100% 100%;color:var(--k)}}
 /* ===== MENÚ Y CARRITO PARA CELULAR ===== */
 .item{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .item:focus-visible{outline:3px solid var(--y);outline-offset:2px}
@@ -445,7 +435,7 @@ body.lock{overflow:hidden}
 #ticketEntrega,#ticketNota{padding:12px 14px;border-radius:9px;background:var(--k3);line-height:1.45}
 .ticketTotal{border-bottom:0;border-top:1px solid var(--line);font-weight:800}.ticketTotal strong{font:32px Anton,Impact,sans-serif;color:var(--y)}
 @media(prefers-reduced-motion:no-preference){#drawer .send,#drawer .q button{transition:transform .14s ease,filter .14s ease}#drawer .send:active,#drawer .q button:active{transform:scale(.97);filter:brightness(.92)}}
-.panel[data-stage="2"] #sendwa{background:var(--y);color:var(--k)}.panel[data-stage="2"] #sendtry{order:1;background:transparent;color:var(--w);text-transform:none;text-decoration:underline}.panel[data-stage="2"] .pfoot{display:flex;flex-direction:column}.panel[data-stage="2"] .cartBack{order:2}.panel[data-stage="2"] .hint{display:none}
+.panel[data-stage="2"] #sendtry{order:1;background:var(--y);color:var(--k)}.panel[data-stage="2"] #sendtry:disabled{opacity:.6}.panel[data-stage="2"] .pfoot{display:flex;flex-direction:column}.panel[data-stage="2"] .cartBack{order:2}.panel[data-stage="2"] .hint{display:none}
 @media(max-width:700px){.drawer .bd{display:block}.drawer .panel{top:auto;height:auto;max-height:94vh;max-height:94dvh;border-radius:20px 20px 0 0;overflow:hidden}.panel .phead{position:static}.panel .pfoot{padding:8px 16px max(8px,env(safe-area-inset-bottom))}.panel .pbody{flex:1 1 auto}.panel .send:first-of-type{margin-top:6px}}
 </style>
 <link rel="canonical" href="https://flama-demo.vercel.app/">
@@ -514,7 +504,7 @@ body.lock{overflow:hidden}
 <div class="info reveal">
 <div><span class="mono">Dirección</span><h3>Mitre 670</h3><p>Luján, Buenos Aires.<br>Retiro en el mostrador.</p></div>
 <div><span class="mono">Horarios</span><h3>Noches</h3><ul><li><span>Mar a Jue</span><span>19:30 – 00:00</span></li><li><span>Vie y Sáb</span><span>19:30 – 01:00</span></li><li><span>Domingo</span><span>19:30 – 00:00</span></li><li><span>Lunes</span><span>Cerrado</span></li></ul></div>
-<div><span class="mono">Pedidos</span><h3>WhatsApp</h3><p>+54 9 11 3251-3683<br>Pagás por transferencia y te confirmamos al toque.</p></div>
+<div><span class="mono">Pedidos</span><h3>Desde esta web</h3><p>Armá tu pedido arriba y seguilo en vivo desde el celular.</p></div>
 </div>
 <div class="map reveal">
 <iframe title="Mapa: Flama, Mitre 670, Luján" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q=Mitre%20670%2C%20Luj%C3%A1n%2C%20Buenos%20Aires&z=16&output=embed"></iframe>
@@ -571,17 +561,16 @@ body.lock{overflow:hidden}
 <div class="pfoot" id="pfoot">
 <div class="brk"><span>Subtotal</span><span id="sub">$0</span><span id="envlab" hidden>Envío</span><span id="env" hidden>$0</span><span class="tot">Total</span><b class="tot" id="total">$0</b></div>
 <button class="send try" id="cartNext" type="button">Elegir entrega</button><button class="cartBack" id="cartBack" type="button">Seguir mirando la carta</button>
-<button class="send try" id="sendtry" type="button">Pedir por el chat de la web <span class="ar">→</span></button>
-<button class="send wa" id="sendwa" type="button">Enviar por WhatsApp</button>
-<p class="hint">Te confirmamos el pedido y te pasamos el alias para transferir.</p>
+<button class="send try" id="sendtry" type="button"><span id="sendtxt">Confirmar pedido</span> <span class="ar">→</span></button>
+<p class="hint" id="hint">Después de confirmar ves el seguimiento de tu pedido en vivo.</p>
+<p id="perr" role="alert" hidden style="color:#ff8a7a;margin:8px 0 0;font-size:14px;font-weight:700;text-align:center"></p>
 </div>
 </div>
 </div>
 
-<button class="wab" id="wab" type="button" aria-label="Abrir chat de pedidos" aria-expanded="false"><span class="tip">¿Pedimos? 🍔</span><span class="dot" aria-hidden="true"></span><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#fff" d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3zm0 23.6c-2 0-3.9-.5-5.6-1.5l-.4-.2-3.9 1 1-3.8-.3-.4A10.6 10.6 0 1 1 16 26.6zm5.8-7.9c-.3-.2-1.9-.9-2.2-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7 0a8.7 8.7 0 0 1-4.3-3.8c-.3-.5.3-.5.9-1.6.1-.2 0-.4 0-.5l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4s-1.1 1.1-1.1 2.7 1.2 3.1 1.3 3.3c.2.2 2.3 3.5 5.5 4.9 2 .9 2.8 1 3.8.8.6-.1 1.9-.8 2.2-1.5s.3-1.4.2-1.5c-.1-.2-.3-.2-.7-.4z"/></svg></button>
-<div class="wawin" id="wawin" role="dialog" aria-label="Chat con Flama"></div>
+<script src="/js/botid.js" defer></script>
 <script>
-const WA_NUMBER = new URLSearchParams(location.search).get("wa") || "5491132513683";
+let DEMO = true; // se actualiza con /api/menu: sin Mercado Pago configurado, los pedidos entran sin pagar
 // Carta: se carga desde el panel del dueño (/api/menu). Esta copia es solo por si no hay conexión.
 let CARTA = {"categorias":[{"id":"burgers","nombre":"Hamburguesas","nota":"Todas vienen con papas. Todas pueden ser veggies."},{"id":"sliders","nombre":"Sliders","nota":""},{"id":"bebidas","nombre":"Bebidas","nota":""}],"productos":[{"id":"cheese-burger","cat":"burgers","nombre":"Cheese Burger","desc":"Carne, cheddar","tipo":"tamanos","simple":13500,"doble":15000,"precio":0,"extras":true,"veggie":true,"etiqueta":"","estado":"disponible"},{"id":"cheese-2","cat":"burgers","nombre":"Cheese 2.0","desc":"Carne, cheddar, cebolla crispy, bacon, barbacoa, alioli","tipo":"tamanos","simple":14500,"doble":16000,"precio":0,"extras":true,"veggie":true,"etiqueta":"Nueva","estado":"disponible"},{"id":"all-american","cat":"burgers","nombre":"All American","desc":"Carne, cheddar, mayonesa ahumada, bacon, tomate, cebolla, pepinillos, lechuga","tipo":"tamanos","simple":14500,"doble":16000,"precio":0,"extras":true,"veggie":true,"etiqueta":"","estado":"disponible"},{"id":"cuarto-de-kilo","cat":"burgers","nombre":"Cuarto de Kilo","desc":"Carne, doble cheddar, relish, mostaza, ketchup, cebolla picada","tipo":"tamanos","simple":14500,"doble":16000,"precio":0,"extras":true,"veggie":true,"etiqueta":"","estado":"disponible"},{"id":"big-magia","cat":"burgers","nombre":"Big Magia","desc":"Carne, cheddar, pepinillos, lechuga, cebolla, salsa mil islas","tipo":"tamanos","simple":14500,"doble":16000,"precio":0,"extras":true,"veggie":true,"etiqueta":"","estado":"disponible"},{"id":"oklahoma","cat":"burgers","nombre":"Oklahoma","desc":"Carne smash, cheddar, bacon, cebolla grillada","tipo":"tamanos","simple":14500,"doble":16000,"precio":0,"extras":true,"veggie":true,"etiqueta":"Más pedida","estado":"disponible"},{"id":"rocket","cat":"burgers","nombre":"Rocket","desc":"Carne, roquefort, bacon, cebolla caramelizada","tipo":"tamanos","simple":14500,"doble":16000,"precio":0,"extras":true,"veggie":true,"etiqueta":"","estado":"disponible"},{"id":"anderson","cat":"burgers","nombre":"Anderson","desc":"Carne, cheddar, dambo, bacon, huevo, champi, alioli","tipo":"tamanos","simple":15500,"doble":17000,"precio":0,"extras":true,"veggie":true,"etiqueta":"La más cargada","estado":"disponible"},{"id":"sliders","cat":"sliders","nombre":"Sliders x3","desc":"Tres mini burgers, carne 80 g, pan de papa, cheddar, manteca de ajo","tipo":"unico","precio":19500,"simple":0,"doble":0,"extras":false,"veggie":false,"etiqueta":"Para compartir","estado":"disponible"},{"id":"coca","cat":"bebidas","nombre":"Coca-Cola","desc":"Botella 500 ml","tipo":"unico","precio":2500,"simple":0,"doble":0,"extras":false,"veggie":false,"etiqueta":"","estado":"disponible"},{"id":"coca-zero","cat":"bebidas","nombre":"Coca-Cola Zero","desc":"Botella 500 ml","tipo":"unico","precio":2500,"simple":0,"doble":0,"extras":false,"veggie":false,"etiqueta":"","estado":"disponible"},{"id":"sprite","cat":"bebidas","nombre":"Sprite","desc":"Botella 500 ml","tipo":"unico","precio":2500,"simple":0,"doble":0,"extras":false,"veggie":false,"etiqueta":"","estado":"disponible"},{"id":"fanta","cat":"bebidas","nombre":"Fanta","desc":"Botella 500 ml","tipo":"unico","precio":2500,"simple":0,"doble":0,"extras":false,"veggie":false,"etiqueta":"","estado":"disponible"},{"id":"agua","cat":"bebidas","nombre":"Agua sin gas","desc":"Botella 500 ml","tipo":"unico","precio":2000,"simple":0,"doble":0,"extras":false,"veggie":false,"etiqueta":"","estado":"disponible"},{"id":"agua-gas","cat":"bebidas","nombre":"Agua con gas","desc":"Botella 500 ml","tipo":"unico","precio":2000,"simple":0,"doble":0,"extras":false,"veggie":false,"etiqueta":"","estado":"disponible"},{"id":"saborizada","cat":"bebidas","nombre":"Agua saborizada","desc":"Pomelo, naranja o manzana. 500 ml","tipo":"unico","precio":2300,"simple":0,"doble":0,"extras":false,"veggie":false,"etiqueta":"","estado":"disponible"},{"id":"limonada","cat":"bebidas","nombre":"Limonada casera","desc":"Con menta y jengibre. 500 ml","tipo":"unico","precio":3500,"simple":0,"doble":0,"extras":false,"veggie":false,"etiqueta":"","estado":"disponible"},{"id":"coca-15","cat":"bebidas","nombre":"Coca-Cola 1,5 L","desc":"Para compartir","tipo":"unico","precio":4500,"simple":0,"doble":0,"extras":false,"veggie":false,"etiqueta":"","estado":"disponible"}],"extras":[{"id":"extra-carne","nombre":"Extra carne","precio":2000,"agotado":false},{"id":"extra-bacon","nombre":"Extra bacon","precio":2000,"agotado":false}],"zonas":[{"id":"centro","nombre":"Centro (hasta 15 cuadras)","precio":1500},{"id":"cercana","nombre":"Barrios cercanos (San Jorge, Padre Varela, Lanusse, El Quinto)","precio":2500},{"id":"lejana","nombre":"Barrios alejados (Jáuregui, Open Door, Olivera, Pueblo Nuevo)","precio":4000}]};
 let FOTOS = {};
@@ -727,7 +716,7 @@ function abrirFicha(p) {
     const exTxt = exs.filter((e) => st.ext[e.id]).map((e) => `${st.ext[e.id] > 1 ? st.ext[e.id] + " " : ""}${e.nombre.toLowerCase()}`);
     const detalle = [tam && st.size, st.veg && "veggie", ...exTxt.map((x) => "+ " + x), st.nota && `(${st.nota})`].filter(Boolean).join(" ");
     const label = [p.nombre, tam ? st.size : "", st.veg ? "veggie" : "", exTxt.length ? "+ " + exTxt.join(" + ") : "", st.nota ? `(${st.nota})` : ""].filter(Boolean).join(" ");
-    cerrarFicha(); agregar({ id: p.id, nombre: p.nombre, detalle, label, price: precio(), qty: st.qty }, null);
+    cerrarFicha(); agregar({ id: p.id, nombre: p.nombre, detalle, label, price: precio(), qty: st.qty, opt: { ...(tam ? { tamano: st.size } : {}), veggie: !!st.veg, extras: exs.flatMap((e) => Array(st.ext[e.id]).fill(e.id)), nota: st.nota } }, null);
     aviso(`✓ ${st.qty > 1 ? st.qty + "× " : ""}${p.nombre} al pedido`);
   };
   ft.append(q, go); act();
@@ -804,8 +793,8 @@ function paintCartStage(n) {
   $("cartNext").hidden = cartStage === 2;
   $("cartNext").textContent = cartStage === 0 ? "Elegir entrega" : "Terminar pedido";
   $("cartBack").textContent = ["Seguir mirando la carta","Volver a la bolsa","Editar entrega"][cartStage];
-  $("sendwa").hidden = $("sendtry").hidden = cartStage !== 2;
-  document.querySelector(".pfoot .hint").hidden = cartStage !== 2;
+  $("sendtry").hidden = cartStage !== 2;
+  $("hint").hidden = cartStage !== 2; if (cartStage !== 2) $("perr").hidden = true;
   document.querySelector(".brk").hidden = cartStage === 2;
   if (cartStage !== 2) return;
   const rows = $("ticketRows"); rows.replaceChildren();
@@ -848,14 +837,6 @@ function updateCart(bump) {
   $("total").textContent = money(subtotal() + e);
   paintCartStage(n);
 }
-function message() {
-  const z = zonaActual();
-  let m = `Hola Flama! Quiero hacer este pedido:\n${cart.map((x) => `• ${x.qty}x ${x.label}`).join("\n")}\n\n`;
-  m += entrega() === "envio" ? `Envío a: ${$("dir").value.trim()}\nZona: ${z ? z[1] : "a confirmar"}${GEO.estado === "ok" ? ` · ${GEO.r.exacta ? "" : "≈ "}${kmTxt(GEO.r.km)}` : ""}\n` : "Retiro en el local\n";
-  if ($("nombre").value) m += `A nombre de: ${$("nombre").value}\n`;
-  if ($("coment").value) m += `Comentarios: ${$("coment").value}\n`;
-  return m + `Total estimado: ${money(subtotal() + envio())}`;
-}
 function validate() {
   if (!cart.length) return false;
   if (entrega() === "envio" && !$("dir").value.trim()) { $("dir").focus(); $("dir").placeholder = "Falta la dirección"; return false; }
@@ -887,22 +868,31 @@ $("fichabd").onclick = cerrarFicha;
 document.querySelectorAll("[name=entrega]").forEach((r) => (r.onchange = () => { $("envio").hidden = entrega() !== "envio"; updateCart(); }));
 $("zona").onchange = () => updateCart();
 function vaciar() { cart.length = 0; ["dir", "nombre", "coment"].forEach((i) => ($(i).value = "")); GEO = { estado: "vacio" }; pintarGeo(); closeDrawer(); updateCart(); }
-$("sendwa").onclick = () => { if (!validate()) return; const url = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(message())}`; vaciar(); window.open(url, "_blank") || (location.href = url); };
-function openChat(q) {
-  const w = $("wawin"); w.replaceChildren(); const f = document.createElement("iframe"); f.title = "Chat con Flama";
-  f.src = "/chat.html?embed=1" + (q || ""); w.append(f); w.classList.add("open"); $("wab").classList.add("open"); $("wab").setAttribute("aria-expanded", "true");
+$("sendtry").onclick = async () => {
+  if (!validate()) return;
+  const b = $("sendtry"), txt = $("sendtxt").textContent; b.disabled = true; $("sendtxt").textContent = "Enviando…"; $("perr").hidden = true;
+  try {
+    const r = await fetch("/api/pedido", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({
+      items: cart.map((x) => ({ id: x.id, cantidad: x.qty, ...(x.opt || {}) })), entrega: entrega(), direccion: $("dir").value.trim(),
+      zona: zonaActual()?.[0] || "", nombre: $("nombre").value.trim(), comentarios: $("coment").value.trim() }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || !j.ok) throw new Error(j.error || "No pudimos enviar el pedido. Probá de nuevo.");
+    cart.length = 0; location.href = j.pagar || j.seguimiento; // Mercado Pago, o directo al seguimiento (demo)
+  } catch (e) { $("perr").textContent = e.message; $("perr").hidden = false; b.disabled = false; $("sendtxt").textContent = txt; }
+};
+function pintarPago() {
+  $("sendtxt").textContent = DEMO ? "Confirmar pedido (demo, sin pago)" : "Pagar con Mercado Pago";
+  $("hint").textContent = DEMO ? "Es una demo: el pedido entra a la cocina sin cobrar. Te llevamos al seguimiento en vivo." : "Pagás de forma segura en Mercado Pago y después ves tu pedido en vivo.";
 }
-$("wab").onclick = () => { if ($("wawin").classList.contains("open")) { $("wawin").classList.remove("open"); $("wab").classList.remove("open"); $("wab").setAttribute("aria-expanded", "false"); } else if (!$("wawin").firstChild) openChat(); else { $("wawin").classList.add("open"); $("wab").classList.add("open"); } };
-$("sendtry").onclick = () => { if (validate()) { const q = `&msg=${encodeURIComponent(message())}&name=${encodeURIComponent($("nombre").value)}`; vaciar(); openChat(q); } };
 function pintarZonas() {
   ZONAS = CARTA.zonas.map((z) => [z.id, z.nombre, z.precio]);
   const v = $("zona").value; $("zona").innerHTML = `<option value="">Elegí tu zona</option>` + ZONAS.map(([id, n, p]) => `<option value="${esc(id)}">${esc(n)} · ${money(p)}</option>`).join(""); if (v) $("zona").value = v;
 }
-renderTabs(); renderMenu(); pintarExtrasNota(); observe(); updateCart();
+renderTabs(); renderMenu(); pintarExtrasNota(); observe(); updateCart(); pintarPago();
 // Carta, precios, agotados y fotos que el dueño edita desde su panel
 fetch("/api/menu").then((r) => r.json()).then((m) => {
   if (!m.categorias?.length) return;
-  CARTA = { categorias: m.categorias, productos: m.productos, extras: m.extras, zonas: m.zonas }; FOTOS = m.fotos || {};
+  CARTA = { categorias: m.categorias, productos: m.productos, extras: m.extras, zonas: m.zonas }; FOTOS = m.fotos || {}; DEMO = m.demo !== false; pintarPago();
   renderTabs(); renderMenu(); pintarExtrasNota(); pintarZonas();
   document.querySelectorAll("#list .reveal").forEach((e) => e.classList.add("in")); updateCart();
 }).catch(() => {});

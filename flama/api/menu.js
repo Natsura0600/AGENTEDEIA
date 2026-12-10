@@ -1,6 +1,7 @@
 // Carta pública para la web y la venta de mostrador (sin productos ocultos) y las fotos de cada producto.
 import { redis } from "../lib/redis.js";
 import { getMenu, visibles } from "../lib/menu.js";
+import { mpActivo } from "../lib/mp.js";
 
 export default async function handler(req, res) {
   if (req.query.foto) {
@@ -21,5 +22,6 @@ export default async function handler(req, res) {
     extras: c.extras,
     zonas: c.zonas,
     fotos: JSON.parse(fotos || "{}"),
+    demo: !mpActivo(),
   });
 }

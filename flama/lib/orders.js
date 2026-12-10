@@ -31,7 +31,8 @@ const DIA = 60 * 60 * 30; // los pedidos se borran solos al día siguiente
 // Lo que ve el cliente en su link de seguimiento (sin teléfono ni datos internos)
 function publico(o) {
   return { id: o.id, estado: o.estado, entrega: o.entrega, nombre: String(o.nombre || "").split(" ")[0], lineas: (o.lineas || []).map((l) => l.texto),
-    envio: o.envio || 0, total: o.total, zona: o.zonaNombre || null, hist: o.hist || [], createdAt: o.createdAt, updatedAt: o.updatedAt, paraMasTarde: !!o.paraMasTarde };
+    envio: o.envio || 0, total: o.total, zona: o.zonaNombre || null, hist: o.hist || [], createdAt: o.createdAt, updatedAt: o.updatedAt, paraMasTarde: !!o.paraMasTarde,
+    demo: o.pago === "demo", pagar: o.estado === "pago_pendiente" && o.mpUrl ? o.mpUrl : null };
 }
 export const leerSeguimiento = async (t) => { try { return JSON.parse(await redis.get(K(`seg:${t}`))); } catch { return null; } };
 
@@ -58,10 +59,6 @@ const abrir = (v) => parse(descifrar(v));
 export async function getOrder(id) {
   const o = abrir(await redis.get(K(`order:${id}`))); if (o) o._saved = true; return o;
 }
-export async function activeOrder(chat) {
-  const id = (await redis.get(K(`active:${huella(chat)}`))) || (await redis.get(K(`active:${chat}`))); // la 2da: pedidos de antes del cifrado
-  return id ? getOrder(id) : null;
-}
 async function traer(ids) {
   if (!ids.length) return [];
   return (await redis.mget(...ids.map((id) => K(`order:${id}`)))).map(abrir).filter(Boolean);
@@ -72,11 +69,6 @@ export async function listOrders(j = jornada()) {
 // Pedidos que cambiaron desde "desde" (ms). El panel pide con 5 s de margen.
 export async function cambiosDesde(j, desde) {
   return traer(await redis.zrange(K(`chg:${j}`), Math.max(0, desde - 5000), "+inf", { byScore: true }));
-}
-// Estado barato para el panel: versión de pedidos + bot apagado, en 1 solo comando
-export async function panelState() {
-  const [ver, off] = await redis.mget(K("ver"), K("bot_off"));
-  return { ver: String(ver || 0), botOn: off !== "1" };
 }
 // Número de operación ya usado (evita comprobantes repetidos)
 export async function claimOperation(op, orderId) {
@@ -122,22 +114,4 @@ export async function conCandado(id, fn) {
   throw new Error("El pedido se está actualizando desde otro lado, probá de nuevo");
 }
 
-// Avisos al cliente que el dueño elige mandar (cada aviso por WhatsApp se paga). Caché de 30 s.
-// Con el link de seguimiento, por WhatsApp solo va el aviso que importa: "listo" o "salió el delivery" (y si se cancela)
-export const AVISOS_BASE = { en_preparacion: false, listo: true, en_camino: true, entregado: false, cancelado: true };
-let avisosCache = { t: 0, v: null };
-export async function avisos(fresh) {
-  if (!fresh && avisosCache.v && Date.now() - avisosCache.t < 30e3) return avisosCache.v;
-  const v = { ...AVISOS_BASE, ...(parse(await redis.get(K("avisos"))) || {}) };
-  avisosCache = { t: Date.now(), v };
-  return v;
-}
-export async function guardarAvisos(a) {
-  const v = Object.fromEntries(Object.keys(AVISOS_BASE).map((k) => [k, a[k] === true]));
-  await redis.set(K("avisos"), JSON.stringify(v)); avisosCache = { t: Date.now(), v };
-  return v;
-}
 
-// Imagen del comprobante: aparte del pedido para que el panel no la baje en cada actualización
-export const guardarComprobante = (id, dataUrl) => redis.set(K(`comp:${id}`), cifrar(dataUrl), { ex: 60 * 60 * 24 * 3 });
-export const leerComprobanteImg = async (id) => descifrar(await redis.get(K(`comp:${id}`)));

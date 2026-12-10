@@ -44,7 +44,7 @@
       ]
     },
     {
-      "source": "/(pedidos|admin|dueno|fichar|panel|chat)",
+      "source": "/(pedidos|admin|dueno|fichar|panel)",
       "headers": [
         {
           "key": "X-Robots-Tag",

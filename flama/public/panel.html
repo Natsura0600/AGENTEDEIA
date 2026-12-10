@@ -221,7 +221,6 @@ header{padding-inline:clamp(16px,3vw,36px);border-bottom:1px solid var(--line)}
 <div class="brand"><img src="/img/logo-round.webp" alt=""><div><b>FLAMA</b><span class="mono">Panel de pedidos</span></div></div>
 <div class="live" id="live"><i aria-hidden="true"></i><span id="status">En vivo</span></div>
 <div class="tools">
-<button type="button" id="botbtn" class="tbtn">🤖 Bot …</button>
 <button type="button" id="sndbtn" class="tbtn">🔇 Activar sonido</button>
 <a class="tbtn" id="fichlink" href="#" target="_blank" rel="noopener">🕘 Fichar</a>
 <button type="button" id="mostbtn" class="tbtn yel">＋ Venta mostrador</button>
@@ -310,12 +309,7 @@ function ding() {
 }
 $("sndbtn").onclick = (e) => { sound = !sound; e.currentTarget.textContent = sound ? "🔔 Sonido activado" : "🔇 Activar sonido"; e.currentTarget.classList.toggle("on", sound); if (sound) { actx = actx || new AudioContext(); ding(); } };
 
-function paintBot() { const b = $("botbtn"); b.textContent = botOn ? "🤖 Bot prendido" : "⛔ Bot apagado"; b.classList.toggle("off", !botOn); b.classList.toggle("on", botOn); }
-$("botbtn").onclick = async () => {
-  if (botOn && !confirm("¿Apagar el bot? Los clientes van a recibir: 'En un ratito te responde alguien del local'.")) return;
-  await api("/api/orders", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ bot: botOn ? "off" : "on" }) });
-  botOn = !botOn; paintBot();
-};
+ 
 function paintKpis(c, orders, bajos = []) {
   if (c) $("k-ped").textContent = c.pedidos;
   if (orders) {
@@ -338,7 +332,7 @@ async function load(full) {
     const r = await api("/api/orders?" + q);
     if (r.status === 401) { try { localStorage.removeItem("flama_local"); } catch {} return location.reload(); }
     if (!r.ok) throw new Error();
-    const d = await r.json(); botOn = d.botOn !== false; paintBot();
+    const d = await r.json();
     if (d.stockBajo) stockBajo = d.stockBajo;
     if (!d.same) {
       if (d.full) ORD = new Map();
@@ -400,9 +394,10 @@ function card(o, nuevo) {
   const t = el("div", "tot"); const tl = el("span", null, "Total "); if (o.envio) tl.append(el("small", null, `(envío ${money(o.envio)})`)); t.append(tl, el("b", null, money(o.total))); c.append(t);
 
   let pay = null;
-  if (o.estado === "pago_pendiente") pay = ["warn", "⏳ Esperando comprobante"];
+  if (o.estado === "pago_pendiente") pay = ["warn", "⏳ Esperando el pago en Mercado Pago"];
   else if (o.estado === "pago_a_verificar") pay = ["bad", "⚠️ Revisar pago: " + (o.comprobante?.motivos || []).join(", ")];
-  else if (o.pagoVerificadoPor === "bot") pay = ["ok", "✓ Pago verificado por el bot"];
+  else if (o.pagoVerificadoPor === "mercadopago") pay = ["ok", "✓ Pagado con Mercado Pago"];
+  else if (o.pagoVerificadoPor === "demo") pay = ["warn", "🧪 Demo: pedido sin pago"];
   else if (o.canal === "mostrador") pay = ["ok", "✓ Cobrado en mostrador · " + (o.pago || "efectivo")];
   else if (o.pagoVerificadoPor === "local") pay = ["ok", "✓ Pago verificado por el local"];
   if (pay || o.comprobante?.imagen) {
@@ -543,7 +538,6 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) { do
       if (!document.hidden) {
         try {
           const e = await (await fetch("/api/estado")).json();
-          if (e.bot !== botOn) { botOn = e.bot; paintBot(); }
           if (e.v !== ver) await load();
         } catch { await load(); }
       }

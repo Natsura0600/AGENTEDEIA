@@ -1,7 +1,7 @@
 // Panel del dueño: resumen de caja, stock y recetas, personal, menú (precios, agotados, fotos) y ajustes.
 import { redis } from "../lib/redis.js";
 import { autorizar, leerUsuarios, publicos, crearUsuario, cambiarClave, darDeBaja, reactivar } from "../lib/auth.js";
-import { cajaHoy, cajaMes, panelState, avisos, guardarAvisos } from "../lib/orders.js";
+import { cajaHoy, cajaMes, listOrders } from "../lib/orders.js";
 import { getStock, guardarIngredientes, guardarRecetas, mover, movimientos, bajos } from "../lib/stock.js";
 import { empleados, guardarEmpleado, borrarEmpleado, resumenMes, trabajandoAhora, editarFichaje, mesDe, importarFichajes } from "../lib/personal.js";
 import { getMenu, guardarCarta } from "../lib/menu.js";
@@ -30,11 +30,19 @@ export default async function handler(req, res) {
 async function leer(op, q) {
   if (op === "resumen") {
     const mes = mesOk(q.mes);
-    const [hoy, dias, st] = await Promise.all([cajaHoy(), cajaMes(mes), panelState()]);
+    const [hoy, dias, ord] = await Promise.all([cajaHoy(), cajaMes(mes), listOrders()]);
     const prod = {};
     for (const d of dias) for (const [k, v] of Object.entries(d.productos || {})) prod[k] = (prod[k] || 0) + v;
     const top = Object.entries(prod).sort((a, b) => b[1] - a[1]).slice(0, 8);
-    return { mes, hoy, dias, top, botOn: st.botOn };
+    // Detalle del día: cada pedido de hoy y a qué grupo de plata pertenece (para que la caja se pueda seguir peso por peso)
+    const grupo = { enCurso: { n: 0, monto: 0 }, esperando: { n: 0, monto: 0 }, cancelados: { n: 0, monto: 0 } }, porHora = {};
+    for (const o of ord) {
+      const g = ["programado", "en_preparacion", "listo", "en_camino"].includes(o.estado) ? "enCurso" : ["pago_pendiente", "pago_a_verificar"].includes(o.estado) ? "esperando" : o.estado === "cancelado" ? "cancelados" : null;
+      if (g) { grupo[g].n++; grupo[g].monto += o.total || 0; }
+      if (o.estado !== "cancelado") { const h = Number(new Date(o.createdAt).toLocaleString("en-US", { timeZone: "America/Argentina/Buenos_Aires", hour: "numeric", hour12: false })) % 24; porHora[h] = (porHora[h] || 0) + 1; }
+    }
+    const pedidos = ord.map((o) => ({ id: o.id, t: o.createdAt, nombre: o.nombre || "", entrega: o.entrega, canal: o.canal, pago: o.pago || null, estado: o.estado, total: o.total || 0, envio: o.envio || 0, por: o.por || null })).sort((a, b) => b.t - a.t);
+    return { mes, hoy, dias, top, ...grupo, porHora, pedidos };
   }
   if (op === "stock") {
     const { ing, rec } = await getStock();
@@ -66,8 +74,7 @@ async function leer(op, q) {
     return { scripts: usandoScripts(), caja: r.n === 10 && r.sub.a === 20, stock: st.x.cant === 5 };
   }
   if (op === "ajustes") {
-    const st = await panelState();
-    return { botOn: st.botOn, avisos: await avisos(true), usuarios: publicos(await leerUsuarios()) };
+    return { usuarios: publicos(await leerUsuarios()) };
   }
   return {};
 }
@@ -134,8 +141,6 @@ async function escribir(b, yo) {
       await redis.set("flama:fotos", JSON.stringify(fotos)); await redis.incr("flama:menuv"); return;
     }
     // ---- ajustes ----
-    case "bot": await redis.set("flama:bot_off", b.on ? "0" : "1"); return;
-    case "avisos": await guardarAvisos(b.avisos || {}); return;
     // ---- usuarios ----
     case "usuario": {
       const u = String(b.usuario || "").toLowerCase();

@@ -1,7 +1,6 @@
 // Panel de empleados (y del dueño): pedidos del día, cambios de estado, venta de mostrador.
 // Consumo: si nada cambió, 1 comando por consulta. Si cambió, baja solo los pedidos que cambiaron.
-import { listOrders, cambiosDesde, getOrder, saveOrder, sumarCaja, contarCancelado, nextId, jornada, ESTADOS, conCandado, avisos, leerComprobanteImg } from "../lib/orders.js";
-import { sendToClient, STATUS_MSG, PAGO_CONFIRMADO } from "../lib/notify.js";
+import { listOrders, cambiosDesde, getOrder, saveOrder, sumarCaja, contarCancelado, nextId, jornada, ESTADOS, conCandado } from "../lib/orders.js";
 import { sincronizarStock, bajos } from "../lib/stock.js";
 import { getMenu, calcular } from "../lib/menu.js";
 import { redis } from "../lib/redis.js";
@@ -13,31 +12,24 @@ export default async function handler(req, res) {
   const body = (req.method === "POST" && req.body && typeof req.body === "object") ? req.body : {};
 
   if (req.method === "GET") {
-    // Sesión, versión, bot, bloqueo y stock en 1 solo comando
+    // Sesión, versión, bloqueo y stock en 1 solo comando
     const ks = claveSesion(req) || "flama:ses:-";
-    const [v, off, bl, stock, ses] = await redis.mget("flama:ver", "flama:bot_off", BLOQUEO(ipDe(req)), "flama:stock", ks);
+    const [v, bl, stock, ses] = await redis.mget("flama:ver", BLOQUEO(ipDe(req)), "flama:stock", ks);
     const quien = await autorizar(req, res, "local", { bloqueo: bl, sesion: ses });
     if (!quien) return;
-    // Imagen de un comprobante (se pide solo al abrirla)
-    if (req.query.comp) return res.json({ img: await leerComprobanteImg(String(req.query.comp).replace(/\D/g, "").slice(0, 12)) });
-    const ver = String(v || 0), j = jornada(), botOn = off !== "1";
+    const ver = String(v || 0), j = jornada();
     const stockBajo = bajos(parse(stock) || {});
     const cv = req.query.v, cj = req.query.j, desde = Number(req.query.desde) || 0;
-    if (cv === ver && cj === j) return res.json({ same: true, ver, botOn, stockBajo });
+    if (cv === ver && cj === j) return res.json({ same: true, ver, stockBajo });
     const ahora = Date.now();
     // Incremental solo si el panel ya tenía la jornada y la versión no volvió atrás (después de un borrado)
     const incremental = cv && cj === j && desde > 0 && Number(cv) <= Number(ver) && !req.query.full;
     const orders = incremental ? await cambiosDesde(j, desde) : await listOrders(j);
-    return res.json({ ver, botOn, stockBajo, jornada: j, desde: ahora, full: !incremental, rol: quien, yo: req.usuario.nombre, ...(incremental ? {} : { estados: ESTADOS }), orders });
+    return res.json({ ver, stockBajo, jornada: j, desde: ahora, full: !incremental, rol: quien, yo: req.usuario.nombre, ...(incremental ? {} : { estados: ESTADOS }), orders });
   }
   if (req.method !== "POST") return res.status(405).end();
   const quien = await autorizar(req, res, "local");
   if (!quien) return;
-
-  if (body.bot) {
-    await redis.set("flama:bot_off", body.bot === "off" ? "1" : "0");
-    return res.json({ ok: true, botOn: body.bot !== "off" });
-  }
 
   // Venta de mostrador: ya está cobrada, entra directo a cocina y descuenta stock.
   if (body.mostrador) {
@@ -77,8 +69,6 @@ export default async function handler(req, res) {
       return { o, pagoManual };
     });
     if (r.error) return res.status(r.status).json({ error: r.error });
-    if (r.pagoManual && !String(r.o.chat).startsWith("local:")) await sendToClient(r.o.chat, PAGO_CONFIRMADO(r.o));
-    else if (!r.igual && STATUS_MSG[estado] && !String(r.o.chat).startsWith("local:") && (await avisos())[estado]) await sendToClient(r.o.chat, STATUS_MSG[estado](r.o));
     res.json({ ok: true, estado });
   } catch (e) { res.status(409).json({ error: e.message }); }
 }

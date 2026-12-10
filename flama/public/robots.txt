@@ -4,7 +4,6 @@ Disallow: /admin
 Disallow: /dueno
 Disallow: /fichar
 Disallow: /panel
-Disallow: /chat
 Disallow: /pedido/
 Disallow: /seguimiento
 Disallow: /api/

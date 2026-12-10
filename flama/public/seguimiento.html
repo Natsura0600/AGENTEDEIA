@@ -26,6 +26,7 @@ header b{font-family:Anton;font-weight:400;font-size:30px;letter-spacing:.04em;l
 .hero .mono{color:#0c0b0aa8}
 .hero h1{font-family:Anton;font-weight:400;font-size:clamp(34px,10vw,48px);line-height:.95;margin:8px 0 6px;text-transform:uppercase}
 .hero p{margin:0;font-weight:700}
+.pagar{display:block;text-align:center;background:var(--y);color:var(--k);font-weight:900;text-transform:uppercase;letter-spacing:.05em;padding:16px;margin:14px 0;text-decoration:none;border-radius:10px}
 .live{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:900;margin-top:12px}
 .live i{width:9px;height:9px;border-radius:50%;background:var(--k);animation:p 1.6s infinite}
 @keyframes p{50%{opacity:.25}}
@@ -59,8 +60,8 @@ const hhmm = (t) => new Date(t).toLocaleTimeString("es-AR", { hour: "2-digit", m
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const token = (location.pathname.match(/\/pedido\/([A-Za-z0-9_-]{16})/) || new URLSearchParams(location.search).get("t")?.match(/^([A-Za-z0-9_-]{16})$/) || [])[1];
 const TIT = {
-  pago_pendiente: ["Esperando el pago", "Mandá el comprobante por el chat para que lo empecemos."],
-  pago_a_verificar: ["Revisando tu pago", "El local está chequeando la transferencia."],
+  pago_pendiente: ["Esperando el pago", "Apenas se acredite el pago en Mercado Pago, lo empezamos."],
+  pago_a_verificar: ["Revisando tu pago", "El local está chequeando tu pago."],
   programado: ["Pagado ✓", "Lo preparamos apenas abramos."],
   en_preparacion: ["En la cocina 🔥", "Tu pedido se está preparando."],
   listo: ["¡Listo para retirar!", "Pasá por Mitre 670."],
@@ -100,6 +101,8 @@ function pintar(o) {
     });
     main.append(ul);
   }
+  if (o.pagar) { const a = el("a", "pagar", "Pagar con Mercado Pago →"); a.href = o.pagar; a.rel = "noopener"; main.append(a); }
+  if (o.demo) main.append(el("p", "muted", "🧪 Pedido de demostración: no se cobró nada."));
   const c = el("section", "card"); c.append(el("h2", null, "Tu pedido"));
   const ul = el("ul"); o.lineas.forEach((l) => ul.append(el("li", null, l))); c.append(ul);
   if (o.entrega === "envio") c.append(el("p", "muted", "🛵 Envío" + (o.zona ? " · " + o.zona : "") + (o.envio ? " · " + money(o.envio) : "")));
