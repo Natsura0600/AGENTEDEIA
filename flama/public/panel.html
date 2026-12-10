@@ -542,7 +542,8 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) { do
   load(true);
   const tick = () => {
     const activos = [...ORD.values()].some((o) => ACTIVOS.includes(o.estado));
-    const espera = activos || Date.now() - ultimoCambio < 10 * 60e3 ? 8000 : 30000;
+    const quieto = Date.now() - ultimoCambio;
+    const espera = activos || quieto < 10 * 60e3 ? 8000 : quieto < 60 * 60e3 ? 30000 : 60000;
     // Primero pregunta a la caché de Vercel si hubo cambios (no gasta Upstash); solo si cambió, pide los pedidos
     setTimeout(async () => {
       if (!document.hidden) {

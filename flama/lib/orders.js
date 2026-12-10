@@ -70,6 +70,14 @@ export async function listOrders(j = jornada()) {
 export async function cambiosDesde(j, desde) {
   return traer(await redis.zrange(K(`chg:${j}`), Math.max(0, desde - 5000), "+inf", { byScore: true }));
 }
+// Qué pedidos cambiaron en los últimos minutos { id: hora del cambio }. Lo usan los links de seguimiento:
+// cada cliente se fija solo si SU pedido cambió, en vez de bajar el pedido cada vez que cambia cualquier otro.
+export async function feedReciente(minutos = 5) {
+  const r = await redis.zrange(K(`chg:${jornada()}`), Date.now() - minutos * 60e3, "+inf", { byScore: true, withScores: true });
+  const out = {};
+  for (let i = 0; i + 1 < r.length; i += 2) out[String(r[i])] = Number(r[i + 1]);
+  return out;
+}
 // Número de operación ya usado (evita comprobantes repetidos)
 export async function claimOperation(op, orderId) {
   if (!op) return true;

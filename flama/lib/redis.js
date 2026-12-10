@@ -29,11 +29,11 @@ const memory = {
     for (const m of ms) z.set(String(m.member), Number(m.score));
     mem.set(k, { val: z, exp: v?.exp || 0 }); return ms.length;
   },
-  async zrange(k, min, max) {
+  async zrange(k, min, max, opts = {}) {
     const v = vivo(k); if (!v) return [];
     const lo = String(min).startsWith("(") ? [Number(String(min).slice(1)), true] : [Number(min), false];
     const hi = max === "+inf" ? Infinity : Number(max);
-    return [...v.val].filter(([, s]) => (lo[1] ? s > lo[0] : s >= lo[0]) && s <= hi).sort((a, b) => a[1] - b[1]).map(([m]) => m);
+    return [...v.val].filter(([, s]) => (lo[1] ? s > lo[0] : s >= lo[0]) && s <= hi).sort((a, b) => a[1] - b[1]).flatMap(([m, s]) => (opts.withScores ? [m, s] : [m]));
   },
   async scan(cursor, { match = "*" } = {}) {
     const re = new RegExp("^" + match.replace(/[.+^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*") + "$");

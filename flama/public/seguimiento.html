@@ -114,8 +114,9 @@ function pintar(o) {
 function error(msg) { $("main").replaceChildren(); const d = el("div", "err"); d.append(el("b", null, "Uy"), el("p", "muted", msg)); $("main").append(d); }
 
 // Consultas: primero la versión general (caché de Vercel, gratis); solo si cambió, el pedido
-let ver = null;
+let ultimoTraer = Date.now();
 async function traer() {
+  ultimoTraer = Date.now();
   const r = await fetch("/api/estado?t=" + token);
   if (r.status === 404) { error("Este link ya no está disponible. Si tenés dudas sobre tu pedido, escribinos."); return false; }
   if (!r.ok) throw new Error("No se pudo actualizar el pedido");
@@ -125,11 +126,10 @@ async function vuelta() {
   if (ultimo && ["entregado", "cancelado"].includes(ultimo.estado)) return; // ya terminó: no consulta más
   if (!document.hidden) {
     try {
-      const e = await (await fetch("/api/estado")).json();
-      if (e.v !== ver) {
-        if (!(await traer())) return;
-        ver = e.v;
-      }
+      // Solo baja el pedido si ESTE pedido cambió (o cada 5 min por seguridad); así no gasta base de datos por pedidos ajenos
+      const e = await (await fetch("/api/estado?feed=1")).json();
+      const mio = ultimo && Number(e.c?.[ultimo.id]) > Number(ultimo.updatedAt);
+      if (mio || Date.now() - ultimoTraer > 300000) { if (!(await traer())) return; }
     } catch {}
   }
   setTimeout(vuelta, 15000);

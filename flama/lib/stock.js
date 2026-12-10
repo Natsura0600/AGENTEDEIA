@@ -58,9 +58,9 @@ export function consumo(items = [], rec) {
 }
 
 // Aplica un movimiento (+ ingreso, − consumo/merma) y lo registra en el día, en un solo paso atómico
-export async function mover(delta, tipo, nota = "") {
+export async function mover(delta, tipo, nota = "", { sinVer = false } = {}) {
   const entrada = { t: Date.now(), tipo, delta, nota };
-  redis.incr(K("ver")).catch(() => {});
+  if (!sinVer) redis.incr(K("ver")).catch(() => {});
   try { return await moverStock(K("stock"), K(`stocklog:${hoyAR()}`), delta, entrada, 60 * 60 * 24 * 40); }
   catch (e) {
     if (!/SIN_STOCK/.test(e.message)) throw e;
@@ -81,9 +81,9 @@ export async function sincronizarStock(o) {
     const { rec } = await getStock();
     const c = consumo(o.items, rec);
     o.stockOut = c;
-    await mover(Object.fromEntries(Object.entries(c).map(([k, v]) => [k, -v])), "pedido", `Pedido #${o.id}`);
+    await mover(Object.fromEntries(Object.entries(c).map(([k, v]) => [k, -v])), "pedido", `Pedido #${o.id}`, { sinVer: true });
   } else if (o.estado === "cancelado" && o.stockOut) {
-    await mover(o.stockOut, "devolucion", `Pedido #${o.id} cancelado`);
+    await mover(o.stockOut, "devolucion", `Pedido #${o.id} cancelado`, { sinVer: true });
     o.stockOut = null;
   }
 }
