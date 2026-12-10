@@ -318,6 +318,74 @@ details.glass[open] summary{margin-bottom:12px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 .albadge[hidden]{display:none}.help a{color:var(--y)}
 .albadge{display:inline-block;min-width:18px;padding:1px 6px;border-radius:999px;background:#ff5a47;color:#fff;font-size:11px;font-weight:900;margin-left:4px;vertical-align:1px}
+
+/* ====== CELULAR: barra de pestañas abajo, tablas como tarjetas, formularios que suben desde abajo ====== */
+.tabs button i{font-style:normal}
+.tabs button{position:relative}
+main,section,.card,.two>*,.kpis>*{min-width:0}
+.rec td:first-child,.rec th:first-child{position:sticky;left:0;z-index:1;background:#1d1a17}
+@media(max-width:760px){
+  html{-webkit-text-size-adjust:100%}
+  body{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+  input,select,textarea{font-size:16px!important}
+  .btn,.btn.sm{min-height:44px}.top .btn.sm{min-height:38px;padding:0 14px}
+  header{top:6px;width:calc(100% - 16px);margin-top:6px;border-radius:20px;-webkit-backdrop-filter:none;backdrop-filter:none;background:linear-gradient(150deg,#2a221c,#15110e)}
+  .top{padding:8px 12px;gap:8px}
+  .top .brand{margin-right:auto}.brand img{width:36px;height:36px}.brand b{font-size:21px}.brand span{font-size:9px;letter-spacing:.14em}
+  .tabs{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:50;display:flex;justify-content:space-between;gap:2px;padding:6px;margin:0;overflow:visible;border-radius:28px;
+    background:linear-gradient(150deg,#ffffff30,#ffffff14),#14100dcc;-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);border:1px solid var(--glass-edge);box-shadow:inset 0 1px 0 #ffffff50,0 14px 40px #000b}
+  .tabs button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 0 7px;font-size:10.5px;line-height:1;border-radius:22px;min-height:54px}
+  .tabs button i{font-size:20px;line-height:1}
+  .tabs button span{letter-spacing:0}
+  .albadge{position:absolute;top:3px;right:50%;margin:0 -22px 0 0;min-width:17px;padding:2px 5px;font-size:10px}
+  main{padding:14px 14px 20px}
+  h2{font-size:24px;margin:26px 0 12px;gap:8px}
+  .help{font-size:14px}
+  .savebar{bottom:calc(84px + env(safe-area-inset-bottom));border-radius:18px;padding:10px 12px;margin-inline:-2px}
+  .toast{bottom:calc(100px + env(safe-area-inset-bottom))}
+  /* gráfico del mes: entra en la pantalla */
+  .chart{overflow:hidden;gap:2px;padding-inline:2px}.bar{flex:1 1 0;min-width:0}.bar:not(:nth-child(5n+1)):not(:last-child) span{visibility:hidden}
+  /* categorías y productos */
+  .crow input,.crow input.nm{min-width:100%}
+  .pf .nm{min-width:100%}.tog3{width:100%}.tog3 button{flex:1}
+  .pf .r label:not(.ck):not(.inl){flex:1 1 calc(50% - 10px)}.pf .r input[type=number],.pf .r select{width:100%}
+  .pf .r.sm{gap:8px}
+  .pcard{padding:12px}
+  /* tablas como tarjetas */
+  .stack{display:block;width:100%;border:0}
+  .stack thead{display:none}
+  .stack tbody,.stack tfoot{display:grid;gap:10px}
+  .stack tr{display:block;padding:12px 14px;border:1px solid var(--glass-edge);border-radius:16px;background:linear-gradient(150deg,#ffffff1a,#ffffff08)}
+  .stack td,.stack th{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:5px 0;border:0;text-align:right;width:auto}
+  .stack td::before{content:attr(data-l);color:var(--mut);font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;text-align:left;flex:none}
+  .stack td:first-child{justify-content:flex-start;text-align:left;font-size:16px;font-weight:800;padding-bottom:8px;margin-bottom:4px;border-bottom:1px solid #ffffff18}
+  .stack td:first-child::before,.stack td[data-l=""]::before{display:none}
+  .stack td[data-l=""]{justify-content:flex-end;flex-wrap:wrap;gap:8px}
+  .stack tfoot tr{display:flex;justify-content:space-between;align-items:center;gap:12px;background:linear-gradient(150deg,#ffd45a33,#ffd45a0f);border-color:#ffd45a66}.stack tfoot td{display:block;border:0;margin:0;padding:0;font-size:14px;font-weight:800;text-align:left}.stack tfoot td:last-child,.stack tfoot td:nth-last-child(1){text-align:right}.stack tfoot td::before{display:none}.stack tfoot td:empty{display:none}
+  .stack td:empty{display:none}
+  .stack td{white-space:normal;overflow-wrap:anywhere;min-width:0}.stack td>*{min-width:0}
+  .scroll:has(.stack),.card:has(>.stack),.tw:has(.stack){border:0;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;overflow:visible;padding:0}
+  /* movimientos de hoy: una tarjeta compacta por pedido */
+  .mov.stack tbody tr{display:grid;grid-template-columns:58px 1fr auto;gap:4px 10px;align-items:center;padding:10px 12px}
+  .mov.stack tbody td,.mov.stack tbody td:first-child{display:block;padding:0;margin:0;border:0;text-align:left;font-size:13px;font-weight:600;white-space:normal}
+  .mov.stack tbody td::before{display:none}
+  .mov.stack tbody td:nth-child(1){grid-area:1/1;font-family:"JetBrains Mono",monospace;color:var(--mut);font-size:12px}
+  .mov.stack tbody td:nth-child(3){grid-area:1/2;font-size:15px;font-weight:800}
+  .mov.stack tbody td:nth-child(7){grid-area:1/3;text-align:right;font-size:15px;font-weight:800;color:var(--y)}
+  .mov.stack tbody td:nth-child(2){grid-area:2/1;font-family:"JetBrains Mono",monospace;font-size:12px}
+  .mov.stack tbody td:nth-child(4){grid-area:2/2;color:var(--mut)}
+  .mov.stack tbody td:nth-child(6){grid-area:2/3;text-align:right}
+  .mov.stack tbody td:nth-child(5){grid-area:3/2/4/4;color:var(--mut);font-size:12px}
+  .mov.stack tbody td:nth-child(8){grid-area:3/1;text-align:left;font-size:12px;color:var(--mut)}
+  .mov.stack tbody td:nth-child(8)::before{display:inline;content:"caja ";font-size:11px}
+  .mov.stack tbody td:nth-child(8):empty,.mov.stack tbody td:nth-child(5):empty{display:block}
+  /* formularios (ventana) como hoja desde abajo */
+  dialog{position:fixed;inset:auto 0 0 0;margin:0;width:100%;max-width:none;max-height:88dvh;overflow:auto;border-radius:24px 24px 0 0;border-width:1px 0 0;animation:hoja .28s cubic-bezier(.2,.8,.2,1)}
+  dialog form{padding:18px 16px calc(22px + env(safe-area-inset-bottom))}
+  dialog h3{font-size:24px}
+}
+@keyframes hoja{from{transform:translateY(40px);opacity:0}}
+@media(prefers-reduced-motion:reduce){dialog{animation:none}}
 </style>
 <script src="/js/botid.js" defer></script>
 </head>
@@ -328,12 +396,12 @@ details.glass[open] summary{margin-bottom:12px}
 <a class="btn sm" id="topPanel" href="/pedidos" target="_blank" rel="noopener">Pedidos ↗</a><button class="btn sm" type="button" onclick="salir('flama_dueno')">Salir</button>
 </div>
 <nav class="tabs" role="tablist">
-<button role="tab" data-t="resumen" aria-selected="true">📊 Caja</button>
-<button role="tab" data-t="stock" aria-selected="false">📦 Stock</button>
-<button role="tab" data-t="personal" aria-selected="false">👥 Personal</button>
-<button role="tab" data-t="menu" aria-selected="false">🍔 Menú</button>
-<button role="tab" data-t="alertas" aria-selected="false">🔔 Alertas <span id="alBadge" class="albadge" hidden></span></button>
-<button role="tab" data-t="ajustes" aria-selected="false">⚙️ Ajustes</button>
+<button role="tab" data-t="resumen" aria-selected="true"><i>📊</i> <span>Caja</span></button>
+<button role="tab" data-t="stock" aria-selected="false"><i>📦</i> <span>Stock</span></button>
+<button role="tab" data-t="personal" aria-selected="false"><i>👥</i> <span>Personal</span></button>
+<button role="tab" data-t="menu" aria-selected="false"><i>🍔</i> <span>Menú</span></button>
+<button role="tab" data-t="alertas" aria-selected="false"><i>🔔</i> <span>Alertas</span><b id="alBadge" class="albadge" hidden></b></button>
+<button role="tab" data-t="ajustes" aria-selected="false"><i>⚙️</i> <span>Ajustes</span></button>
 </nav>
 </header>
 <main>
@@ -822,6 +890,23 @@ document.querySelectorAll(".tabs button").forEach((b) => (b.onclick = () => abri
   if (KEY.rol !== "dueno") { document.body.innerHTML = `<div class="alert" style="margin:40px auto;max-width:420px">Tu usuario es de empleado: este panel es solo para el dueño. <a href="/pedidos">Ir a pedidos</a> · <a href="#" onclick="salir();return false">Salir</a></div>`; return; }
   abrir(VISTAS[location.hash.slice(1)] ? location.hash.slice(1) : "resumen");
   api("alertas").then((d) => pintarBadge(d.nuevas)).catch(() => {});
+})();
+
+// En el celular, cada tabla pasa a tarjetas: cada dato lleva el nombre de su columna
+(function () {
+  const SEL = "#t-personal table, #t-alertas table, #t-ajustes table, #t-stock table, #t-resumen table.mov";
+  function apilar() {
+    document.querySelectorAll(SEL).forEach((t) => {
+      if (t.dataset.ap || t.classList.contains("rec") || t.closest("details")) return;
+      t.dataset.ap = "1";
+      const heads = [...t.querySelectorAll("thead th")].map((h) => h.textContent.trim());
+      if (!heads.length) return;
+      t.querySelectorAll("tbody tr").forEach((tr) => [...tr.children].forEach((td, i) => { if (!td.dataset.l) td.dataset.l = heads[i] || ""; }));
+      t.classList.add("stack");
+    });
+  }
+  new MutationObserver(apilar).observe(document.querySelector("main"), { childList: true, subtree: true });
+  apilar();
 })();
 </script>
 </body>
