@@ -66,57 +66,47 @@ nav.solid{background:#0c0b0aee;backdrop-filter:blur(10px);padding:10px 24px;bord
 @media(max-width:820px){.links a.l{display:none}}
 
 /* HERO */
-.hero{min-height:100svh;display:grid;grid-template-columns:1.15fr 1fr;position:relative;overflow:hidden}
-.patwrap{position:absolute;inset:0;overflow:hidden;pointer-events:none;-webkit-mask-image:linear-gradient(90deg,#000 20%,transparent 68%),linear-gradient(#000 70%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,#000 20%,transparent 68%),linear-gradient(#000 70%,transparent);mask-composite:intersect}
-.pattern{position:absolute;inset:-30% -20%;transform:rotate(-14deg);display:flex;flex-direction:column;gap:14px}
-.pattern div{font-family:Anton;font-size:70px;line-height:1;white-space:nowrap;letter-spacing:.06em;color:transparent;-webkit-text-stroke:1.2px #f6c91c1f;animation:drift 70s linear infinite}
-.pattern div:nth-child(even){animation-direction:reverse;transform:translateX(-120px)}
-@keyframes drift{to{translate:-600px 0}}
-.hero-l{display:flex;flex-direction:column;justify-content:center;padding:130px 56px 90px max(24px,calc((100vw - 1280px)/2 + 24px));position:relative;z-index:2}
-.hero h1{font-size:clamp(50px,6vw,96px)}
-.hero h1 span{display:block;overflow:hidden;padding:.06em 0 .08em}
+.hero{position:relative;min-height:100svh;display:flex;align-items:center;overflow:hidden;background:var(--k);isolation:isolate}
+.hero-bg{position:absolute;inset:0 0 0 auto;width:64%;z-index:-3;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 38%);mask-image:linear-gradient(90deg,transparent 0,#000 38%)}
+.hero-bg img{width:100%;height:100%;object-fit:cover;object-position:50% 62%;filter:saturate(1.25) contrast(1.08) brightness(.92);animation:hzoom 2s cubic-bezier(.2,.8,.2,1) both,kb 16s 2s ease-in-out infinite alternate}
+@keyframes kb{to{transform:scale(1.06) translate(-1%,1%)}}
+@keyframes hzoom{from{transform:scale(1.14);opacity:0}to{opacity:1}}
+.hero::before{content:"";position:absolute;inset:0;z-index:-2;background:radial-gradient(60% 70% at 78% 105%,#e8321e55,transparent 70%),radial-gradient(40% 50% at 70% 100%,#f6c91c33,transparent 70%),linear-gradient(180deg,#0c0b0a00 55%,#0c0b0a 100%)}
+#brasas{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.hero-in{width:100%;max-width:1280px;margin:0 auto;padding:130px 24px 120px;position:relative}
+.kick{color:var(--y);display:flex;align-items:center;gap:12px;margin-bottom:26px;animation:fade 1s both}
+.kick::before{content:"";width:34px;height:2px;background:var(--y)}
+.hero h1{font-size:clamp(56px,9.4vw,150px);line-height:.9;max-width:11ch}
+.hero h1 span{display:block;overflow:hidden;padding:.05em 0 .07em}
 .hero h1 span i{display:block;font-style:normal;animation:rise 1s cubic-bezier(.2,.8,.2,1) both}
-.hero h1 span:nth-child(2) i{animation-delay:.12s}
+.hero h1 span:nth-child(2) i{animation-delay:.12s;color:var(--y)}
+.hero h1 span:nth-child(3) i{animation-delay:.24s}
 @keyframes rise{from{transform:translateY(110%)}}
-.mk{display:inline-block;color:var(--y);padding:0 .14em;margin-left:.04em;transform:rotate(-1.5deg);background:linear-gradient(var(--y),var(--y)) no-repeat left center/0% 100%;clip-path:polygon(1% 7%,99% 0,100% 93%,0 100%);animation:mark .6s .95s cubic-bezier(.6,0,.2,1) forwards,ink .2s 1.2s forwards}
-@keyframes mark{to{background-size:100% 100%}}
-@keyframes ink{to{color:var(--k)}}
-.hero p{max-width:440px;font-size:17px;line-height:1.6;color:#cfc7bb;margin:26px 0 30px;animation:fade 1s .5s both}
-.hero .row{display:flex;gap:12px;flex-wrap:wrap;animation:fade 1s .65s both}
+.brush{display:block;width:min(430px,70vw);height:22px;margin:6px 0 0 4px;overflow:visible}
+.brush path{fill:none;stroke:var(--red);stroke-width:9;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;animation:brush 1.2s 1s cubic-bezier(.22,1,.36,1) forwards}
+@keyframes brush{to{stroke-dashoffset:0}}
+.hero p{max-width:460px;font-size:18px;line-height:1.55;color:#ddd5c8;margin:26px 0 32px;animation:fade 1s 1.5s both}
+.hero .row{display:flex;gap:12px;flex-wrap:wrap;animation:fade 1s 1.7s both}
 @keyframes fade{from{opacity:0;transform:translateY(16px)}}
-.hero-meta{display:flex;gap:36px;margin-top:52px;padding-top:24px;border-top:1px solid var(--line);color:var(--mut);flex-wrap:wrap;animation:fade 1s .8s both}
-.hero-meta b{display:block;color:var(--w);font-size:15px;letter-spacing:.02em;font-family:Archivo;font-weight:700;text-transform:none;margin-top:6px}
-.cue{position:absolute;left:max(24px,calc((100vw - 1280px)/2 + 24px));bottom:26px;display:flex;align-items:center;gap:12px;color:var(--mut);animation:fade 1s 1.2s both}
-.cue i{display:block;width:44px;height:1.5px;background:linear-gradient(90deg,var(--y) 50%,#f4efe62a 50%) no-repeat;background-size:200% 100%;animation:cue 1.8s ease-in-out infinite}
-@keyframes cue{from{background-position:100% 0}to{background-position:-100% 0}}
-.hero-r{position:relative;z-index:2;margin:96px 40px 40px 0;background:var(--y);border:3px solid var(--k);box-shadow:16px 16px 0 var(--y)}
-.hero-r .ph{position:absolute;inset:0;overflow:hidden}
-.hero-r img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:60% 70%;filter:saturate(1.35) contrast(1.06);animation:zoom 1.6s cubic-bezier(.2,.8,.2,1) both,kb 14s 1.6s ease-in-out infinite alternate}
-@keyframes kb{to{transform:scale(1.07) translate(-1.5%,1.5%)}}
-@keyframes zoom{from{transform:scale(1.12);filter:saturate(.4)}to{filter:saturate(1.35) contrast(1.06)}}
-.stamp{position:absolute;right:18px;top:18px;z-index:4;width:112px;height:112px;animation:spin 18s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
-.stamp text{font-family:"JetBrains Mono";font-size:10.5px;letter-spacing:2.2px;fill:var(--k);font-weight:700}
-.stk{position:absolute;z-index:4;font-family:Anton;font-weight:400;text-transform:uppercase;font-size:24px;line-height:1;padding:9px 14px 8px;border:2.5px solid var(--k);box-shadow:4px 4px 0 var(--k);transform:rotate(var(--r));animation:stk .55s cubic-bezier(.2,1.6,.4,1) both}
-@keyframes stk{from{opacity:0;transform:rotate(var(--r)) scale(.3)}}
-.stk.s1{--r:-7deg;left:-16px;top:30%;background:var(--y);color:var(--k);animation-delay:1.1s}
-.stk.s2{--r:4deg;left:22px;bottom:96px;background:var(--w);color:var(--k);animation-delay:1.25s}
-.stk.s3{--r:-3deg;right:-14px;bottom:120px;background:var(--red);color:var(--w);animation-delay:1.4s}
-.stk.s3 small{display:block;font-family:"JetBrains Mono";font-size:10px;letter-spacing:.12em;margin-bottom:3px;opacity:.9}
+.btn.foam{position:relative;overflow:hidden;isolation:isolate}
+.btn.foam::after{content:"";position:absolute;left:-5%;right:-5%;bottom:-8%;height:0;background:radial-gradient(circle at 10% 0,#fff 0 14px,transparent 15px) 0 0/34px 22px repeat-x,#fffbea;z-index:-1;transition:height .4s ease-out}
+.btn.foam:hover::after,.btn.foam:focus-visible::after{height:78%}
+.hero-meta{position:absolute;left:0;right:0;bottom:0;border-top:1px solid #f4efe622;background:linear-gradient(#0c0b0a00,#0c0b0acc);animation:fade 1s 2s both}
+.hero-meta ul{list-style:none;margin:0 auto;padding:18px 24px;max-width:1280px;display:flex;gap:10px 36px;flex-wrap:wrap;color:var(--mut)}
+.hero-meta li b{display:block;color:var(--w);font-size:15px;letter-spacing:.02em;font-family:Archivo;font-weight:700;text-transform:none;margin-top:5px}
+.hero-meta li.pr b{color:var(--y)}
 @media(max-width:900px){
-  .hero{grid-template-columns:1fr;min-height:auto}
-  .hero-r{height:40svh;min-height:260px;order:-1;margin:76px 26px 0 16px;box-shadow:10px 10px 0 var(--y)}
-  .hero-l{padding:30px 22px 52px}
-  .hero h1{font-size:clamp(40px,11.5vw,72px)}
-  .hero p{font-size:16px;margin:16px 0 22px}
-  .hero-meta{margin-top:34px;gap:22px}
-  .cue{display:none}
-  .stk{font-size:17px;padding:7px 10px 6px}
-  .stk.s1{left:-8px}.stk.s2{bottom:70px;left:12px}.stk.s3{right:-10px;bottom:16px}
+  .hero{align-items:flex-end;min-height:max(100svh,780px)}
+  .hero-bg{inset:0 0 auto 0;width:100%;height:54svh;-webkit-mask-image:linear-gradient(#000 45%,transparent 100%);mask-image:linear-gradient(#000 45%,transparent 100%)}
+  .hero-bg img{object-position:50% 50%}
+  .hero-in{padding:56svh 22px 150px}
+  .hero h1{font-size:clamp(54px,17vw,92px);max-width:none;text-shadow:0 2px 24px #0c0b0a99}
+  .hero p{font-size:16px;margin:20px 0 24px}
+  .kick{margin-bottom:18px}
+  .hero-meta ul{padding:14px 22px;gap:8px 22px}
+  .hero-meta li:nth-child(2){display:none}
   .tabbar{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-left:-24px;margin-right:-24px;padding-left:24px;padding-right:24px}.tabbar::-webkit-scrollbar{display:none}.tab{flex:none;padding:10px 14px}
   .pfoot{padding:12px 20px 16px}.brk b.tot{font-size:30px}.send{min-height:50px}.pbody{padding:6px 20px 18px}.phead{padding:16px 20px 12px}
-  .stamp{width:84px;height:84px;right:10px;top:10px}
-  .patwrap{-webkit-mask-image:linear-gradient(#000 30%,transparent 90%);mask-image:linear-gradient(#000 30%,transparent 90%)}
 }
 
 /* SECCIONES */
@@ -289,7 +279,8 @@ input:focus,select:focus,textarea:focus{border-color:var(--y);outline:0}
 
 /* CHAT FLOTANTE */
 @keyframes pulse{50%{transform:scale(1.25)}}
-@media(max-width:600px){.demo{display:none}@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}.mk{background-size:100% 100%;color:var(--k)}}
+@media(max-width:600px){.demo{display:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}.brush path{stroke-dashoffset:0}}
 /* ===== MENÚ Y CARRITO PARA CELULAR ===== */
 .item{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .item:focus-visible{outline:3px solid var(--y);outline-offset:2px}
@@ -449,22 +440,16 @@ body.lock{overflow:hidden}
 </nav>
 
 <header class="hero" id="top">
-<div class="patwrap" aria-hidden="true"><div class="pattern" id="pattern"></div></div>
-<div class="hero-l">
-<span class="mono" style="color:var(--y);margin-bottom:22px;animation:fade 1s both">Luján · Buenos Aires · Desde 2017</span>
-<h1 class="display"><span><i>Birra <b class="mk" style="font-weight:inherit">&amp; burgers</b></i></span><span><i>sin vueltas.</i></span></h1>
-<p>Smash, cheddar que chorrea y papas que vienen con todo. Armá tu pedido en dos minutos y te lo confirmamos al toque.</p>
-<div class="row"><a class="btn" href="#menu">Armar mi pedido <span class="ar">→</span></a><a class="btn ghost" href="#local">Conocé el local <span class="ar">→</span></a></div>
-<div class="hero-meta mono"><div>Dirección<b>Mitre 670</b></div><div>Instagram<b>@flama_birra_burgers</b></div><div>Pedidos<b>Retiro o delivery</b></div></div>
+<div class="hero-bg"><img src="/img/burger.webp" alt="Hamburguesa doble con cheddar sobre papel con el logo de Flama" fetchpriority="high"></div>
+<canvas id="brasas" aria-hidden="true"></canvas>
+<div class="hero-in">
+<span class="mono kick">Luján · Martes a domingo · 19:30</span>
+<h1 class="display"><span><i>Burgers</i></span><span><i>al rojo</i></span><span><i>vivo.</i></span></h1>
+<svg class="brush" viewBox="0 0 430 22" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M4 14 C 70 4, 130 20, 210 11 S 350 6, 426 13"/></svg>
+<p>Smash a la plancha, cheddar que chorrea y birra bien fría. Pedí en dos minutos y retirás o te lo llevamos.</p>
+<div class="row"><a class="btn foam" href="#menu">Armar mi pedido <span class="ar">→</span></a><a class="btn ghost" href="#local">Conocé el local <span class="ar">→</span></a></div>
 </div>
-<div class="hero-r">
-<div class="ph"><img src="/img/burger.webp" alt="Hamburguesa doble con cheddar sobre papel con el logo de Flama" fetchpriority="high"></div>
-<span class="stk s1">Smash</span>
-<span class="stk s2">Pan de papa</span>
-<span class="stk s3"><small>Burgers</small>Desde $13.500</span>
-<svg class="stamp" viewBox="0 0 130 130" aria-hidden="true"><circle cx="65" cy="65" r="64" fill="#f6c91c" stroke="#0c0b0a" stroke-width="2"/><defs><path id="c" d="M65,65 m-46,0 a46,46 0 1,1 92,0 a46,46 0 1,1 -92,0"/></defs><text><textPath href="#c">FLAMA · BIRRA · BURGERS · LUJÁN · </textPath></text><image href="/img/flame.png" x="48" y="40" width="34" height="50"/></svg>
-</div>
-<a class="cue mono" href="#menu">Bajá al menú <i aria-hidden="true"></i></a>
+<div class="hero-meta mono"><ul><li>Dirección<b>Mitre 670</b></li><li>Instagram<b>@flama_birra_burgers</b></li><li class="pr">Burgers desde<b>$13.500</b></li><li>Pedidos<b>Retiro o delivery</b></li></ul></div>
 </header>
 
 
@@ -527,7 +512,7 @@ body.lock{overflow:hidden}
 </section>
 
 <footer>
-<div class="wrap foot mono"><span>© Flama Birra & Burgers</span><a href="https://instagram.com/flama_birra_burgers" target="_blank" rel="noopener">Instagram ↗</a><span>Web demo por Picture Web Dev</span></div>
+<div class="wrap foot mono"><span>© Flama Birra & Burgers</span><a href="https://instagram.com/flama_birra_burgers" target="_blank" rel="noopener">Instagram ↗</a><span>Web demo por Picture Web Dev</span><a href="https://animatedwebs.com/templates/hopwell-ales-craft-brewery?ref=credit" target="_blank" rel="noopener">Motion by AnimatedWebs</a></div>
 </footer>
 
 <span class="demo mono">Demo</span>
@@ -579,7 +564,32 @@ const money = (n) => "$" + n.toLocaleString("es-AR");
 const cart = [];
 const $ = (id) => document.getElementById(id);
 const mk = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
-$("pattern").innerHTML = Array.from({ length: 16 }, () => `<div>${"FLAMA ".repeat(14)}</div>`).join("");
+
+
+// Brasas del hero: suben y se apagan. Se frena fuera de pantalla y con la pestaña oculta.
+(function () {
+  const cv = $("brasas"); if (!cv || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const cx = cv.getContext("2d"); if (!cx) return;
+  const hero = cv.parentElement; let W = 0, H = 0, dpr = 1, run = false, raf = 0, last = 0;
+  const N = innerWidth < 700 ? 26 : 56, P = [];
+  const nueva = (ini) => ({ x: Math.random() * W, y: ini ? Math.random() * H : H + 10, r: .8 + Math.random() * 2.2, v: 18 + Math.random() * 46, a: Math.random() * 6.28, s: .4 + Math.random() * 1.2, l: 0, vida: 4 + Math.random() * 5, c: Math.random() < .35 ? "246,201,28" : "255,110,40" });
+  function medir() { dpr = Math.min(devicePixelRatio || 1, 1.5); W = hero.clientWidth; H = hero.clientHeight; cv.width = W * dpr; cv.height = H * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0); }
+  function paso(t) {
+    if (!run) return; raf = requestAnimationFrame(paso);
+    const dt = Math.min((t - last) / 1000 || 0, .05); last = t; cx.clearRect(0, 0, W, H);
+    for (const p of P) {
+      p.l += dt; p.y -= p.v * dt; p.x += Math.sin(p.a + p.l * p.s) * 14 * dt;
+      if (p.l > p.vida || p.y < -10) Object.assign(p, nueva(false));
+      const k = Math.sin(Math.PI * Math.min(p.l / p.vida, 1));
+      cx.beginPath(); cx.fillStyle = "rgba(" + p.c + "," + (.85 * k).toFixed(3) + ")"; cx.shadowColor = "rgba(" + p.c + ",.9)"; cx.shadowBlur = 8; cx.arc(p.x, p.y, p.r, 0, 6.283); cx.fill();
+    }
+  }
+  function marcha(on) { if (on === run) return; run = on; if (on) { last = performance.now(); raf = requestAnimationFrame(paso); } else cancelAnimationFrame(raf); }
+  medir(); for (let i = 0; i < N; i++) { const p = nueva(true); p.l = Math.random() * p.vida; P.push(p); }
+  addEventListener("resize", medir);
+  new IntersectionObserver((e) => marcha(e[0].isIntersecting && !document.hidden)).observe(hero);
+  document.addEventListener("visibilitychange", () => marcha(!document.hidden));
+})();
 
 // Ingredientes separados con puntos
 function ingredientes(desc) {
