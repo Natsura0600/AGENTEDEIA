@@ -10,8 +10,8 @@ const nid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 
 
 // Empleados de ejemplo para la demo (el dueño los edita o borra)
 const EJEMPLO = [
-  { id: "e1", nombre: "Juan", puesto: "Cocina", pin: "1111", valorHora: 3500, activo: true },
-  { id: "e2", nombre: "Sofi", puesto: "Barra", pin: "2222", valorHora: 3200, activo: true },
+  { id: "e1", nombre: "Juan", puesto: "Cocina", valorHora: 3500, activo: true },
+  { id: "e2", nombre: "Sofi", puesto: "Barra", valorHora: 3200, activo: true },
 ];
 
 export async function empleados() {
@@ -21,14 +21,10 @@ export async function empleados() {
 }
 export async function guardarEmpleado(e) {
   const lista = await empleados();
-  const pin = String(e.pin || "").replace(/\D/g, "");
-  if (pin.length < 4) throw new Error("El PIN tiene que tener 4 números o más");
-  if (lista.some((x) => x.pin === pin && x.id !== e.id && x.activo !== false)) throw new Error("Ese PIN ya lo usa otro empleado");
   const legajo = normalizarLegajo(e.legajo);
   if (legajo && lista.some((x) => x.legajo === legajo && x.id !== e.id && x.activo !== false)) throw new Error("Ese número del reloj ya lo usa otro empleado");
-  const limpio = { id: e.id || nid(), nombre: String(e.nombre || "").trim().slice(0, 40), puesto: String(e.puesto || "").trim().slice(0, 30), pin, legajo, valorHora: Math.min(1e6, Math.max(0, Number(e.valorHora) || 0)), activo: e.activo !== false };
+  const limpio = { id: e.id || nid(), nombre: String(e.nombre || "").trim().slice(0, 40), puesto: String(e.puesto || "").trim().slice(0, 30), legajo, valorHora: Math.min(1e6, Math.max(0, Number(e.valorHora) || 0)), activo: e.activo !== false };
   if (!limpio.nombre) throw new Error("Falta el nombre");
-  if (pin.length > 8) throw new Error("El PIN puede tener hasta 8 números");
   if (!lista.some((x) => x.id === limpio.id) && lista.length >= 80) throw new Error("Máximo 80 empleados");
   const i = lista.findIndex((x) => x.id === limpio.id);
   i >= 0 ? (lista[i] = limpio) : lista.push(limpio);

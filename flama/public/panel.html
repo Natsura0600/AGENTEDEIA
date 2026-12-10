@@ -223,7 +223,6 @@ header{padding-inline:clamp(16px,3vw,36px);border-bottom:1px solid var(--line)}
 <div class="live" id="live"><i aria-hidden="true"></i><span id="status">En vivo</span></div>
 <div class="tools">
 <button type="button" id="sndbtn" class="tbtn">🔇 Activar sonido</button>
-<a class="tbtn" id="fichlink" href="#" target="_blank" rel="noopener">🕘 Fichar</a>
 <button type="button" id="mostbtn" class="tbtn yel">＋ Venta mostrador</button>
 </div>
 </header>
@@ -539,7 +538,6 @@ addEventListener("keydown", (e) => { if (e.key === "Escape") { $("lb").classList
 document.addEventListener("visibilitychange", () => { if (!document.hidden) { document.title = "Pedidos · Flama"; load(); } });
 (async () => {
   key = await sesion("flama_local", null, "Panel de pedidos");
-  $("fichlink").href = "/fichar";
   // Cada 8 s con pedidos en curso o movimiento reciente; cada 30 s si está todo quieto; nada si la pantalla está oculta
   load(true);
   const tick = () => {

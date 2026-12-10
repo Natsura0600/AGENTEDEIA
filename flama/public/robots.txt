@@ -2,7 +2,6 @@ User-agent: *
 Disallow: /pedidos
 Disallow: /admin
 Disallow: /dueno
-Disallow: /fichar
 Disallow: /panel
 Disallow: /pedido/
 Disallow: /seguimiento
