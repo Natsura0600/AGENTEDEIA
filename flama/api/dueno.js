@@ -1,6 +1,6 @@
 // Panel del dueño: resumen de caja, stock y recetas, personal, menú (precios, agotados, fotos) y ajustes.
 import { redis } from "../lib/redis.js";
-import { autorizar, leerUsuarios, publicos, crearUsuario, cambiarClave, darDeBaja, reactivar } from "../lib/auth.js";
+import { autorizar, leerUsuarios, publicos, crearUsuario, cambiarClave, darDeBaja, eliminarUsuario, reactivar } from "../lib/auth.js";
 import { cajaHoy, cajaMes, listOrders } from "../lib/orders.js";
 import { getStock, guardarIngredientes, guardarRecetas, mover, movimientos, bajos } from "../lib/stock.js";
 import { empleados, guardarEmpleado, borrarEmpleado, resumenMes, trabajandoAhora, editarFichaje, mesDe, importarFichajes } from "../lib/personal.js";
@@ -155,6 +155,7 @@ async function escribir(b, yo) {
       if (b.accion === "crear") { await crearUsuario({ usuario: u, nombre: b.nombre, rol: b.rol, clave: b.clave }); return; }
       if (b.accion === "clave") { await cambiarClave(u, b.clave); return; }
       if (b.accion === "baja") { await darDeBaja(u, yo.u); return; }
+      if (b.accion === "eliminar") { await eliminarUsuario(u, yo.u); return; }
       if (b.accion === "alta") { await reactivar(u); return; }
       throw new Error("Acción inválida");
     }

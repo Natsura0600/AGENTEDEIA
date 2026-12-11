@@ -73,6 +73,13 @@ export async function darDeBaja(usuario, quien) {
   await cerrarSesiones(d); d.ses = []; d.activo = false;
   await guardarUsuarios(us);
 }
+export async function eliminarUsuario(usuario, quien) {
+  const us = await leerUsuarios(); const d = us[usuario]; if (!d) throw new Error("No existe ese usuario");
+  if (usuario === quien) throw new Error("No podés eliminarte a vos mismo");
+  if (d.rol === "dueno" && d.activo !== false && Object.entries(us).filter(([u, x]) => x.rol === "dueno" && x.activo !== false && u !== usuario).length === 0) throw new Error("Tiene que quedar al menos un dueño activo");
+  await cerrarSesiones(d); delete us[usuario];
+  await guardarUsuarios(us);
+}
 export async function reactivar(usuario) {
   const us = await leerUsuarios(); const d = us[usuario]; if (!d) throw new Error("No existe ese usuario");
   d.activo = true; await guardarUsuarios(us);
