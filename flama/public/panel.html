@@ -224,6 +224,7 @@ header{padding-inline:clamp(16px,3vw,36px);border-bottom:1px solid var(--line)}
 <div class="tools">
 <button type="button" id="sndbtn" class="tbtn">🔇 Activar sonido</button>
 <button type="button" id="mostbtn" class="tbtn yel">＋ Venta mostrador</button>
+<button type="button" id="salirbtn" class="tbtn">Cerrar sesión</button>
 </div>
 </header>
 
@@ -522,7 +523,7 @@ document.querySelectorAll("[data-pago]").forEach((b) => (b.onclick = () => { pag
 document.querySelectorAll("[data-prio]").forEach((b) => (b.onclick = () => { prio = b.dataset.prio; document.querySelectorAll("[data-prio]").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); $("motivobox").hidden = prio === "normal"; if (prio === "normal") $("mmotivo").value = ""; }));
 document.querySelectorAll("[data-mot]").forEach((b) => (b.onclick = () => { $("mmotivo").value = b.dataset.mot; }));
 const cerrarM = () => $("mdlg").classList.remove("open");
-$("mostbtn").onclick = abrirMostrador; $("mclose").onclick = $("mbd").onclick = cerrarM;
+$("salirbtn").onclick = salir; $("mostbtn").onclick = abrirMostrador; $("mclose").onclick = $("mbd").onclick = cerrarM;
 $("mok").onclick = async () => {
   if (!ticket.length) return;
   const items = ticket.map((l) => ({ id: l.id, cantidad: l.cantidad, ...(l.tam ? { tamano: l.tamano, veggie: l.veggie, extras: Object.entries(l.ext).flatMap(([id, n]) => Array(n).fill(id)) } : {}) }));
